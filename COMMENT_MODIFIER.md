@@ -93,6 +93,15 @@ majuscules dans l'intitulé.
 - logo : `site/em-logo.svg`. Après l'avoir changé, regénère les icônes avec
   `python scripts/render_brand.py`, ou demande-le à Claude.
 
+## Le tracker de candidatures
+
+L'onglet **Tracker** est une feuille de suivi (vue Détail et vue Synthèse). Tes lignes sont
+enregistrées **dans ton navigateur uniquement** : elles ne sont ni envoyées ni publiées sur
+GitHub, mais elles ne passent pas d'un appareil à l'autre. Pour les sauvegarder ou les
+ouvrir dans Excel ou Google Sheets, utilise **Exporter en CSV** ; **Importer un CSV** ajoute
+des lignes (les colonnes sont reconnues par leur nom). Les listes de choix (Lead Type, Track,
+Outcome, Furthest Stage, Pay Unit) se changent en haut de `site/tracker.js`.
+
 ## Relancer une collecte tout de suite
 
 Onglet **Actions** → « Collecter et publier les offres » → **Run workflow**.

@@ -23,6 +23,7 @@ le site. Aucun compte, aucune clé d'API et aucune donnée personnelle.
 | `emjobs/collect.py` | collecte toutes les entreprises ; une entreprise indisponible garde ses offres précédentes |
 | `emjobs/build.py` | construit `_site/` (page, `offers.json`, `sources.json`) après contrôles de sécurité |
 | `site/` | page, styles, scripts, logo et icônes |
+| `site/tracker.js`, `site/tracker.css` | onglet **Tracker** : tes candidatures, enregistrées dans le navigateur (jamais publiées), export et import CSV |
 | `.github/workflows/pages.yml` | tests, collecte et publication automatiques |
 
 Le tri « Pertinence » additionne : métier (jusqu'à 40 points), type de

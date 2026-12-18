@@ -63,12 +63,14 @@
     } finally { loading = false; }
   }
   function showView() {
-    const sources = ["#sources", "#proposer-source"].includes(location.hash);
-    byId("offers-view").hidden = sources; byId("sources-view").hidden = !sources;
-    byId("nav-offers").toggleAttribute("aria-current", !sources);
-    byId("nav-sources").toggleAttribute("aria-current", sources);
-    byId(sources ? "nav-sources" : "nav-offers").setAttribute("aria-current", "page");
-    document.title = (sources ? "Entreprises" : "Offres") + " · Em Jobs";
+    const tracker = location.hash === "#tracker";
+    const sources = !tracker && ["#sources", "#proposer-source"].includes(location.hash);
+    const view = tracker ? "tracker" : sources ? "sources" : "offers";
+    byId("offers-view").hidden = view !== "offers"; byId("sources-view").hidden = view !== "sources";
+    byId("tracker-view").hidden = view !== "tracker";
+    for (const name of ["offers", "sources", "tracker"]) byId("nav-" + name).toggleAttribute("aria-current", name === view);
+    byId("nav-" + view).setAttribute("aria-current", "page");
+    document.title = ({offers: "Offres", sources: "Entreprises", tracker: "Tracker"})[view] + " · Em Jobs";
     if (openFilter) openFilter.close();
     if (typeof closeSheet === "function") closeSheet(false);
     if (sources) loadSources();
