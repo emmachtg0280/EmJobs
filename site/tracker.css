@@ -1,0 +1,53 @@
+/* "Tracker" tab. Colours come from the shared variables in site.css, so a new look there carries over. */
+.tracker-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tracker-actions .primary-action{display:inline-flex;padding:9px 14px}
+.tracker-file{position:relative;cursor:pointer}
+.tracker-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.tracker-file:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.tracker-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
+.tracker-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:11px;background:#ffffffb0}
+.tracker-tabs button{padding:7px 16px;border-color:transparent;background:transparent;font-size:13px}
+.tracker-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tracker-search{display:flex;align-items:center;gap:8px;min-width:min(100%,280px)}
+.tracker-search input,.tracker-unit select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:inherit;font-size:13px}
+.tracker-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0 0 8px;color:var(--muted);font-size:12px}
+.tracker-privacy{margin:0 0 10px;color:var(--muted);font-size:12px}
+.tracker-warning{margin:0 0 10px;padding:9px 12px;border:1px solid var(--tint-edge);border-radius:9px;background:var(--tint);font-size:12.5px}
+#tracker-message{min-height:1.4em;margin:6px 0;font-size:13px}
+.tracker-undo{padding:3px 10px;font-size:12px}
+
+.tracker-scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+.tracker-table,.tracker-summary-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.tracker-table th,.tracker-summary-table th{position:sticky;top:0;z-index:2;padding:0;background:#1c1626;color:#fff;font-weight:650;text-align:left;white-space:nowrap}
+.tracker-table th button{width:100%;padding:10px 10px;border:0;border-radius:0;background:transparent;color:inherit;font-size:12px;text-align:left}
+.tracker-table th button:hover{background:#ffffff1f}
+.tracker-table td{padding:0;background:#fff;border-bottom:1px solid #ece8f2;vertical-align:middle}
+.tracker-table th.c-company,.tracker-table td.c-company{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 #ece8f2}
+.tracker-table th.c-company{z-index:3}
+.tracker-table td input,.tracker-table td select{width:100%;min-width:0;padding:8px 9px;border:0;border-radius:0;background:transparent;color:inherit;font-size:12.5px}
+.tracker-table td input:focus,.tracker-table td select:focus{background:var(--tint);outline:2px solid var(--accent);outline-offset:-2px}
+.tracker-table td.is-calc{padding:8px 10px;background:#f6f4f9;color:#4a4158;font-variant-numeric:tabular-nums;text-align:right}
+.tracker-table td.c-num input{text-align:right}
+.tracker-table tr.is-offer td{background:#e7f6ec}
+.tracker-table tr.is-offer td.is-calc{background:#d9efe0}
+.tracker-table tr.is-rejected td{background:#fbf1f0}
+.tracker-table tr.is-rejected td.is-calc{background:#f5e4e2}
+.tracker-table tr.is-withdrawn td{background:#f4f1f9}
+.tracker-table td.c-medium{position:relative}
+.tracker-open{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:700;text-decoration:none}
+.c-company{min-width:160px}.c-role{min-width:200px}.c-short{min-width:96px}.c-medium{min-width:140px}.c-date{min-width:136px}.c-num{min-width:104px}.c-action{width:44px;min-width:44px}
+.tracker-remove{width:100%;padding:8px 0;border:0;border-radius:0;background:transparent;color:var(--muted);font-size:18px;line-height:1}
+.tracker-remove:hover{background:#fbe3e0;color:#a3261b}
+#tracker-empty{margin:18px 4px;color:var(--muted);font-size:13px}
+
+.tracker-block{margin:0 0 22px}
+.tracker-block h2{margin:0 0 8px;font-size:18px}
+.tracker-summary-table th,.tracker-summary-table td{padding:9px 12px;white-space:nowrap}
+.tracker-summary-table tbody th{position:static;background:#fff;color:inherit;font-weight:600;border-bottom:1px solid #ece8f2}
+.tracker-summary-table td{background:#fff;border-bottom:1px solid #ece8f2;font-variant-numeric:tabular-nums}
+.tracker-summary-table th.is-number,.tracker-summary-table td.is-number{text-align:right}
+.tracker-summary-table tbody tr.is-total th,.tracker-summary-table tbody tr.is-total td{background:#f6f4f9;font-weight:700}
+.tracker-note{margin:6px 2px 0;color:var(--muted);font-size:12px}
+.tracker-unit{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:13px}
+.tracker-unit select{width:auto}
+@media (max-width:760px){.tracker-actions{width:100%}.tracker-scroll{max-height:none}}
