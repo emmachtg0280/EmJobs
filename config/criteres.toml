@@ -64,6 +64,23 @@ annees_max = 2
 # L'ordre compte : le premier métier trouvé dans l'intitulé l'emporte.
 # « poids » sert au tri par pertinence (plus il est élevé, plus l'offre remonte).
 
+# Data généraliste : data product owner, data owner, analyste, data scientist…
+# Placé avant « Product Management » pour qu'un « Data Product Owner » soit classé en data.
+# Les ingénieurs data restent exclus (voir « engineer » plus bas). Pas de « analytics » seul :
+# « product analytics » reste dans « Product Ops & Analytics ».
+[[metier]]
+nom = "Data"
+poids = 36
+expressions = ["data product owner", "data product owners", "data product manager", "data product managers",
+               "data product management", "data product", "data owner", "data owners", "data steward",
+               "data stewards", "data governance", "data management", "data quality",
+               "data analyst", "data analysts", "data analytics", "data analyste",
+               "analyste data", "marketing analytics", "business analytics", "business intelligence",
+               "bi analyst", "insights analyst", "data scientist", "data scientists", "data science",
+               "data generalist", "data associate", "data specialist", "data insights", "data insight",
+               "data intern", "data internship", "stage data", "stagiaire data", "data operations",
+               "chef de projet data", "cheffe de projet data"]
+
 [[metier]]
 nom = "Product Management"
 poids = 40
@@ -71,7 +88,10 @@ expressions = ["product manager", "product managers", "product management", "pro
                "product owners", "apm", "associate product manager", "pm intern", "pm internship",
                "product intern", "product internship", "stage product", "stagiaire product",
                "product builder", "product strategy", "chef de projet produit", "cheffe de projet produit",
-               "product management intern", "product mgmt", "proxy product owner", "ai product"]
+               "product management intern", "product mgmt", "proxy product owner", "ai product",
+               # Grands groupes (mode, beauté, luxe) : les postes digitaux ont souvent ces intitulés.
+               "digital project manager", "digital project management", "chef de projet digital",
+               "cheffe de projet digital", "chef de projet digitale"]
 
 [[metier]]
 nom = "Product Ops & Analytics"
@@ -121,7 +141,8 @@ expressions = ["product", "products", "produit", "produits"]
 seniorite = ["senior", "sr", "staff", "principal", "lead", "head", "director", "directeur",
              "directrice", "vp", "vice president", "group product", "confirme", "confirmee",
              "experienced", "experimente", "experimentee", "manager of", "ii", "iii", "iv",
-             "mba", "phd", "doctoral", "postdoc", "expert"]
+             "mba", "phd", "doctoral", "postdoc", "expert", "responsable", "directeur adjoint",
+             "associate director", "managing", "chief", "cdo", "5+ years", "7+ years", "10+ years"]
 # Métiers qui contiennent « product » ou « produit » sans relever du produit.
 metiers = ["product security", "product engineer", "product engineering", "product counsel",
            "product control", "product controller", "product test", "product information",
@@ -133,6 +154,8 @@ metiers = ["product security", "product engineer", "product engineering", "produ
            "production", "supply chain", "category manager", "controls", "fixed income",
            "middle office", "back office", "kyc", "talent acquisition", "recruiter", "recruitment",
            "recrutement", "charge de recrutement",
+           # Faux amis de la famille Data.
+           "data entry", "saisie de donnees", "data center", "data centre", "datacenter", "data engineer",
            # Métiers de la finance qui parlent de « produits » financiers.
            "conformite", "compliance", "actuaire", "actuarial", "actuariat", "risques de credit",
            "credit risk", "risk", "risque", "risques", "etf", "equities", "gestion actions",
