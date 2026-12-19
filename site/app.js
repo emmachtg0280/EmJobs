@@ -271,6 +271,9 @@ function fillCard(entry, today) {
     start.classList.add("is-unknown");
   }
   card.querySelector(".kind").dataset.kind = kindLabel;
+  // LinkedIn : simple recherche de personnes ouverte dans l’onglet de l’utilisateur (rien n’est collecté).
+  card.querySelector(".card-people").href = "https://www.linkedin.com/search/results/people/?keywords=" +
+    encodeURIComponent('"' + j.company + '" (recruiter OR "talent acquisition" OR recrutement)');
   card.querySelector(".ai-badge").hidden = j.ai !== true;
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);
   date.textContent = relative.text || j.date_label; date.title = j.date_label;
