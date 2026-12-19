@@ -1168,14 +1168,52 @@ domaine = "justeattakeaway.com"
 
 [[source]]
 nom = "Google"
-ats = "lien"
-slug = "https://www.google.com/about/careers/applications/jobs/results/?q=product"
+ats = "googlecareers"
+slug = "google"
 secteur = "Grands groupes"
 domaine = "google.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
 
 [[source]]
 nom = "Amazon"
-ats = "lien"
-slug = "https://www.amazon.jobs/en/"
+ats = "amazonjobs"
+slug = "amazon"
 secteur = "Grands groupes"
 domaine = "amazon.jobs"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+
+[[source]]
+nom = "Netflix"
+ats = "eightfold"
+slug = "explore.jobs.netflix.net/netflix.com"
+secteur = "Grands groupes"
+domaine = "netflix.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+
+[[source]]
+nom = "Pinterest"
+ats = "greenhouse"
+slug = "pinterest"
+secteur = "Réseaux sociaux"
+domaine = "pinterest.com"
+
+[[source]]
+nom = "Reddit"
+ats = "greenhouse"
+slug = "reddit"
+secteur = "Réseaux sociaux"
+domaine = "reddit.com"
+
+[[source]]
+nom = "Coinbase"
+ats = "greenhouse"
+slug = "coinbase"
+secteur = "Fintech"
+domaine = "coinbase.com"
+
+[[source]]
+nom = "Ramp"
+ats = "ashby"
+slug = "ramp"
+secteur = "Fintech"
+domaine = "ramp.com"
