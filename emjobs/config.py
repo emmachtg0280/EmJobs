@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = ROOT / "config"
 ATS = {"greenhouse", "lever", "ashby", "smartrecruiters", "workday", "oracle", "successfactors",
-       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lien"}
+       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lvmh", "lien"}
 _HOST = r"[a-z0-9-]+(?:\.[a-z0-9-]+)+"
 _SLUG = {
     # "lien": a career site listed on the Entreprises tab but not collected (slug = its https address).
@@ -76,6 +76,8 @@ class Source:
             return f"https://{self.slug}/offre-de-emploi/liste-offres.aspx"
         if self.ats == "avature":
             return f"https://{self.slug}/SearchJobs/"
+        if self.ats == "lvmh":
+            return "https://www.lvmh.com/en/join-us/our-job-offers"
         if self.ats == "cagroup":
             return f"https://{self.slug}/fr/nos-offres/"
         return f"https://{self.slug}.recruitee.com/"

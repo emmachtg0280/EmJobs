@@ -545,8 +545,52 @@ def cagroup(source: Source, session: requests.Session) -> list[RawJob]:
     return list(found.values())
 
 
+# Offres du groupe LVMH (Dior, Louis Vuitton, Sephora…) : le site lvmh.com les lit dans un index Algolia
+# avec une clé de recherche publique, fournie à tous les navigateurs (lecture seule). Autorisé par la propriétaire du site.
+_LVMH_ALGOLIA = ("SDMQTD2J9T", "a5c6f4c87dea9aac0732631cd87583b2", "PRD-en-us-timestamp-desc")
+_LVMH_FILTER = ('category:job AND (countryRegionFilter:"France" OR countryRegionFilter:"United Kingdom") '
+                'AND (contractFilter:"Internship" OR contractFilter:"Graduate Program" OR contractFilter:"VIE" '
+                'OR requiredExperienceFilter:"Beginner")')
+
+
+def lvmh(source: Source, session: requests.Session) -> list[RawJob]:
+    app, key, index = _LVMH_ALGOLIA
+    jobs: dict[str, RawJob] = {}
+    for page in range(0, 20):
+        response = session.post(
+            f"https://{app}-dsn.algolia.net/1/indexes/*/queries",
+            headers={**HEADERS, "X-Algolia-Application-Id": app, "X-Algolia-API-Key": key}, timeout=TIMEOUT,
+            json={"requests": [{"indexName": index, "params": "&".join([
+                "query=", "hitsPerPage=100", f"page={page}", "filters=" + quote(_LVMH_FILTER),
+                "attributesToRetrieve=" + quote("name,city,country,contract,maison,publicationTimestamp,"
+                                                "requiredExperience,function,description,objectID"),
+                "attributesToHighlight=", "attributesToSnippet="])}]})
+        response.raise_for_status()
+        results = response.json().get("results")
+        if not isinstance(results, list) or not results or not isinstance(results[0].get("hits"), list):
+            raise ValueError("réponse LVMH inattendue")
+        for hit in results[0]["hits"]:
+            reference = str(hit.get("objectID") or "")
+            link = f"https://www.lvmh.com/en/join-us/our-job-offers/{quote(reference)}" if reference else ""
+            if not link or link in jobs:
+                continue
+            stamp = hit.get("publicationTimestamp")
+            published = ""
+            if isinstance(stamp, (int, float)):
+                published = time.strftime("%Y-%m-%d", time.gmtime(stamp / 1000 if stamp > 1e11 else stamp))
+            jobs[link] = RawJob(
+                title=str(hit.get("name") or ""),
+                locations=[f"{hit.get('city') or ''}, {hit.get('country') or ''}".strip(", ")],
+                url=link, published=published,
+                employment=f"{hit.get('contract') or ''} {hit.get('requiredExperience') or ''}".strip(),
+                description=plain_text(hit.get("description") or ""), company=str(hit.get("maison") or ""))
+        if page + 1 >= int(results[0].get("nbPages") or 0):
+            break
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
               "recruitee": recruitee, "socgen": socgen, "bpce": bpce, "talentsoft": talentsoft,
-              "avature": avature, "cagroup": cagroup}
+              "avature": avature, "cagroup": cagroup, "lvmh": lvmh}
