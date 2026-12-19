@@ -1174,7 +1174,7 @@ ats = "googlecareers"
 slug = "google"
 secteur = "Grands groupes"
 domaine = "google.com"
-metiers = ["Data", "Product Management", "Design & UX Research"]
+metiers = ["Data", "Product Management", "Product Marketing & Chef de produit", "Design & UX Research"]
 
 [[source]]
 nom = "Amazon"
@@ -1182,7 +1182,7 @@ ats = "amazonjobs"
 slug = "amazon"
 secteur = "Grands groupes"
 domaine = "amazon.jobs"
-metiers = ["Data", "Product Management", "Design & UX Research"]
+metiers = ["Data", "Product Management", "Product Marketing & Chef de produit", "Design & UX Research"]
 
 [[source]]
 nom = "Netflix"
@@ -1190,7 +1190,7 @@ ats = "eightfold"
 slug = "explore.jobs.netflix.net/netflix.com"
 secteur = "Grands groupes"
 domaine = "netflix.com"
-metiers = ["Data", "Product Management", "Design & UX Research"]
+metiers = ["Data", "Product Management", "Product Marketing & Chef de produit", "Design & UX Research"]
 
 [[source]]
 nom = "Pinterest"
@@ -1234,7 +1234,7 @@ ats = "eightfold"
 slug = "apply.careers.microsoft.com/microsoft.com"
 secteur = "Grands groupes"
 domaine = "microsoft.com"
-metiers = ["Data", "Product Management", "Design & UX Research"]
+metiers = ["Data", "Product Management", "Product Marketing & Chef de produit", "Design & UX Research"]
 
 [[source]]
 nom = "Charlotte Tilbury"
