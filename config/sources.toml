@@ -1113,10 +1113,11 @@ metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Estée Lauder Companies"
-ats = "lien"
-slug = "https://www.elcompanies.com/en/careers"
+ats = "successfactors"
+slug = "elchxmprod.jobs.hr.cloud.sap"
 secteur = "Grands groupes"
 domaine = "elcompanies.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Richemont"
@@ -1251,4 +1252,12 @@ ats = "lever"
 slug = "farfetch"
 secteur = "Grands groupes"
 domaine = "farfetch.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
+
+[[source]]
+nom = "Puig"
+ats = "successfactors"
+slug = "jobs.puig.com"
+secteur = "Grands groupes"
+domaine = "puig.com"
 metiers = ["Data", "Product Management", "Design & UX Research"]
