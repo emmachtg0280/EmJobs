@@ -1235,3 +1235,19 @@ slug = "apply.careers.microsoft.com/microsoft.com"
 secteur = "Grands groupes"
 domaine = "microsoft.com"
 metiers = ["Data", "Product Management", "Design & UX Research"]
+
+[[source]]
+nom = "Charlotte Tilbury"
+ats = "workable"
+slug = "charlotte-tilbury"
+secteur = "Grands groupes"
+domaine = "charlottetilbury.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
+
+[[source]]
+nom = "Farfetch"
+ats = "lever"
+slug = "farfetch"
+secteur = "Grands groupes"
+domaine = "farfetch.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
