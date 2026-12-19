@@ -22,6 +22,11 @@ ville = "Londres"
 pays = "Royaume-Uni"
 expressions = ["london", "londres"]
 
+[[lieu]]
+ville = "Dublin"
+pays = "Irlande"
+expressions = ["dublin"]
+
 # ── Types de contrat ─────────────────────────────────────────────────────────
 # Cherchés dans l'intitulé, puis dans le type de contrat donné par l'employeur.
 # L'ordre compte : le premier type trouvé l'emporte.

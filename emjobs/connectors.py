@@ -10,6 +10,7 @@ import html
 import json
 import re
 import time
+from datetime import datetime
 from dataclasses import dataclass, field
 from typing import Callable
 from urllib.parse import quote
@@ -622,8 +623,115 @@ def talentbrew(source: Source, session: requests.Session) -> list[RawJob]:
     return list(jobs.values())
 
 
+# Amazon / AWS : la page « Search jobs » du site s'appuie sur un JSON public (search.json).
+# On lit tous les pays voulus (France, Royaume-Uni, Irlande) : une dizaine de pages de 100.
+_AMAZON_COUNTRIES = ("FRA", "GBR", "IRL")
+
+
+def amazonjobs(source: Source, session: requests.Session) -> list[RawJob]:
+    jobs: dict[str, RawJob] = {}
+    for offset in range(0, 3000, 100):
+        response = session.get(
+            "https://www.amazon.jobs/en/search.json", headers=HEADERS, timeout=TIMEOUT,
+            params=[("result_limit", 100), ("offset", offset), ("sort", "recent")]
+            + [("normalized_country_code[]", code) for code in _AMAZON_COUNTRIES])
+        response.raise_for_status()
+        data = response.json()
+        hits = data.get("jobs")
+        if not isinstance(hits, list):
+            raise ValueError("réponse Amazon inattendue")
+        for hit in hits:
+            path = str(hit.get("job_path") or "")
+            if not path.startswith("/") or path in jobs:
+                continue
+            published = ""
+            try:
+                published = datetime.strptime(str(hit.get("posted_date") or ""), "%B %d, %Y").strftime("%Y-%m-%d")
+            except ValueError:
+                pass
+            place = ", ".join(part for part in (hit.get("city"), hit.get("normalized_location")) if part)
+            jobs[path] = RawJob(
+                title=str(hit.get("title") or ""), locations=[place or str(hit.get("location") or "")],
+                url=f"https://www.amazon.jobs{path}", published=published,
+                employment=str(hit.get("job_schedule_type") or ""),
+                description=plain_text(" ".join(str(hit.get(key) or "") for key in
+                                                ("description_short", "basic_qualifications"))))
+        if len(hits) < 100 or offset + 100 >= int(data.get("hits") or 0):
+            break
+    return list(jobs.values())
+
+
+# Google : la page de résultats du site carrière embarque ses offres en JSON (bloc AF_initDataCallback « ds:1 »).
+# Une page = 20 offres ; on lit chaque ville voulue sans mot-clé, le tri se fait ensuite sur les intitulés.
+_GOOGLE_PLACES = ("Paris, France", "London, UK", "Dublin, Ireland")
+_GOOGLE_BASE = "https://www.google.com/about/careers/applications/jobs/results/"
+
+
+def googlecareers(source: Source, session: requests.Session) -> list[RawJob]:
+    jobs: dict[str, RawJob] = {}
+    for place in _GOOGLE_PLACES:
+        for page in range(1, 8):
+            response = session.get(_GOOGLE_BASE, params={"location": place, "page": page},
+                                   headers={**HEADERS, "Accept": "text/html"}, timeout=TIMEOUT)
+            response.raise_for_status()
+            block = re.search(r"AF_initDataCallback\(\{key: 'ds:1', hash: '\d+', data:(.*?), sideChannel", response.text, re.S)
+            if not block:
+                raise ValueError("page de résultats Google inattendue")
+            data = json.loads(block[1])
+            hits = data[0] if isinstance(data, list) and data else None
+            if hits is None:
+                break
+            if not isinstance(hits, list):
+                raise ValueError("liste d'offres Google inattendue")
+            for hit in hits:
+                reference, title = str(hit[0]), str(hit[1])
+                slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+                url = f"{_GOOGLE_BASE}{reference}-{slug}"
+                places = [str(entry[0]) for entry in (hit[9] or []) if entry]
+                posted = hit[12][0] if len(hit) > 12 and isinstance(hit[12], list) and hit[12] else None
+                jobs[url] = RawJob(
+                    title=title, locations=places, url=url,
+                    published=time.strftime("%Y-%m-%d", time.gmtime(posted)) if isinstance(posted, int) else "",
+                    description=plain_text(" ".join(str(part[1]) for part in (hit[3], hit[4]) if part and len(part) > 1)))
+            if len(hits) < 20:
+                break
+    return list(jobs.values())
+
+
+# Eightfold : portails carrière « explore.jobs.<entreprise> » (Netflix…). L'API publique /api/apply/v2/jobs liste les offres ;
+# slug = « hôte/domaine », ex. explore.jobs.netflix.net/netflix.com.
+_EIGHTFOLD_PLACES = ("Paris", "London", "Dublin")
+
+
+def eightfold(source: Source, session: requests.Session) -> list[RawJob]:
+    host, domain = source.slug.split("/")
+    jobs: dict[str, RawJob] = {}
+    for place in _EIGHTFOLD_PLACES:
+        for start in range(0, 500, 50):
+            response = session.get(f"https://{host}/api/apply/v2/jobs", headers=HEADERS, timeout=TIMEOUT,
+                                   params={"domain": domain, "start": start, "num": 50, "location": place})
+            response.raise_for_status()
+            positions = response.json().get("positions")
+            if not isinstance(positions, list):
+                raise ValueError("réponse Eightfold inattendue")
+            for hit in positions:
+                url = str(hit.get("canonicalPositionUrl") or "")
+                if not url or url in jobs:
+                    continue
+                created = hit.get("t_create")
+                jobs[url] = RawJob(
+                    title=str(hit.get("name") or ""), locations=[str(hit.get("location") or "")], url=url,
+                    published=time.strftime("%Y-%m-%d", time.gmtime(created)) if isinstance(created, int) else "",
+                    description=plain_text(hit.get("job_description") or ""))
+            if len(positions) < 50:
+                break
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
               "recruitee": recruitee, "socgen": socgen, "bpce": bpce, "talentsoft": talentsoft,
-              "avature": avature, "cagroup": cagroup, "lvmh": lvmh, "talentbrew": talentbrew}
+              "avature": avature, "cagroup": cagroup, "lvmh": lvmh, "talentbrew": talentbrew,
+              "amazonjobs": amazonjobs, "googlecareers": googlecareers,
+              "eightfold": eightfold}

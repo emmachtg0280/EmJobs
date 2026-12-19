@@ -102,3 +102,44 @@ def test_talentbrew_reads_result_cards():
     [job] = talentbrew(Source("Groupe", "talentbrew", "careers.example.com/en", "Grands groupes", "example.com"), Session())
     assert job.title == "Data Analyst Intern" and job.locations == ["Paris, France"]
     assert job.url == "https://careers.example.com/en/job/paris/data-analyst-intern/3456/1"
+
+
+class _Json:
+    def __init__(self, payload):
+        self.payload, self.text = payload, ""
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self.payload
+
+
+class _Session:
+    def __init__(self, reply):
+        self.reply = reply
+
+    def get(self, url, **kwargs):
+        return self.reply
+
+
+def test_amazonjobs_reads_search_json():
+    from emjobs.connectors import amazonjobs
+
+    hit = {"title": "Data Analyst Intern", "job_path": "/en/jobs/1/data-analyst-intern", "city": "London",
+           "normalized_location": "London, GBR", "posted_date": "December 18, 2026",
+           "job_schedule_type": "full-time", "description_short": "Analyse data"}
+    source = Source("Amazon", "amazonjobs", "amazon", "Grands groupes", "amazon.jobs")
+    [job] = amazonjobs(source, _Session(_Json({"hits": 1, "jobs": [hit]})))
+    assert job.url == "https://www.amazon.jobs/en/jobs/1/data-analyst-intern"
+    assert job.published == "2026-12-18" and job.locations == ["London, London, GBR"]
+
+
+def test_eightfold_reads_positions():
+    from emjobs.connectors import eightfold
+
+    hit = {"name": "Product Intern", "location": "Paris,France", "t_create": 1797552000,
+           "canonicalPositionUrl": "https://explore.jobs.example.net/careers/job/7"}
+    source = Source("Exemple", "eightfold", "explore.jobs.example.net/example.com", "Grands groupes", "example.com")
+    [job] = eightfold(source, _Session(_Json({"positions": [hit]})))
+    assert job.title == "Product Intern" and job.url.endswith("/careers/job/7") and job.published == "2026-12-18"
