@@ -94,6 +94,8 @@ def offers_from(source: Source, jobs: list[RawJob], *, criteria: Criteria, today
                          description=job.description, criteria=criteria)
         if not match or not trusted_url(job.url, source):
             continue
+        if source.families and match.family not in source.families:
+            continue  # grand groupe non tech : seulement les métiers listés dans « metiers »
         published = job.published or first_seen.get(job.url, "") or today.isoformat()
         offers.append(Offer(
             title=" ".join(job.title.split()), company=job.company or source.name, sector=source.sector,

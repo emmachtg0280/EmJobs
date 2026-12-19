@@ -10,13 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = ROOT / "config"
 ATS = {"greenhouse", "lever", "ashby", "smartrecruiters", "workday", "oracle", "successfactors",
-       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lien"}
+       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lvmh", "talentbrew", "lien"}
 _HOST = r"[a-z0-9-]+(?:\.[a-z0-9-]+)+"
 _SLUG = {
     # "lien": a career site listed on the Entreprises tab but not collected (slug = its https address).
     "lien": r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:/[A-Za-z0-9._~%/?=&#-]*)?",
     "socgen": _HOST, "talentsoft": _HOST, "cagroup": _HOST,
     "avature": r"[a-z0-9-]+\.avature\.net/[A-Za-z0-9_-]+",
+    "talentbrew": r"[a-z0-9-]+(?:\.[a-z0-9-]+)+/[a-z]{2}",
     "workday": r"[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+",
     "oracle": r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.oraclecloud\.(?:com|eu)/[A-Za-z0-9_-]+",
     "successfactors": r"[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:/[A-Za-z0-9_-]+)*",
@@ -37,6 +38,7 @@ class Source:
     sector: str
     domain: str = ""
     ai: bool = False
+    families: tuple[str, ...] = ()  # vide = tous les métiers ; sinon seulement ceux-ci (grands groupes non tech)
 
     @property
     def collected(self) -> bool:
@@ -75,6 +77,11 @@ class Source:
             return f"https://{self.slug}/offre-de-emploi/liste-offres.aspx"
         if self.ats == "avature":
             return f"https://{self.slug}/SearchJobs/"
+        if self.ats == "talentbrew":
+            host, lang = self.slug.split("/")
+            return f"https://{host}/{lang}/search-jobs"
+        if self.ats == "lvmh":
+            return "https://www.lvmh.com/en/join-us/our-job-offers"
         if self.ats == "cagroup":
             return f"https://{self.slug}/fr/nos-offres/"
         return f"https://{self.slug}.recruitee.com/"
@@ -136,7 +143,7 @@ def load_sources() -> tuple[Source, ...]:
     if not isinstance(rows, list) or not rows:
         raise ConfigError("config/sources.toml : aucun bloc [[source]] trouvé")
     sources, names = [], set()
-    allowed = {"nom", "ats", "slug", "secteur", "domaine", "ia", "actif"}
+    allowed = {"nom", "ats", "slug", "secteur", "domaine", "ia", "actif", "metiers"}
     for index, row in enumerate(rows, 1):
         where = f"config/sources.toml, source n°{index} ({row.get('nom', '?')})"
         unknown = set(row) - allowed
@@ -158,12 +165,16 @@ def load_sources() -> tuple[Source, ...]:
         for flag in ("ia", "actif"):
             if flag in row and not isinstance(row[flag], bool):
                 raise ConfigError(f"{where} : « {flag} » doit valoir true ou false")
+        families = row.get("metiers", [])
+        if not isinstance(families, list) or not all(isinstance(f, str) and f.strip() for f in families):
+            raise ConfigError(f"{where} : « metiers » doit être une liste de noms de métiers, ex. [\"Data\"]")
         name = row["nom"].strip()
         if name.casefold() in names:
             raise ConfigError(f"{where} : l'entreprise « {name} » est déjà présente")
         names.add(name.casefold())
         if row.get("actif", True):
-            sources.append(Source(name, ats, slug, row["secteur"].strip(), domain, bool(row.get("ia", False))))
+            sources.append(Source(name, ats, slug, row["secteur"].strip(), domain, bool(row.get("ia", False)),
+                                  tuple(f.strip() for f in families)))
     return tuple(sources)
 
 

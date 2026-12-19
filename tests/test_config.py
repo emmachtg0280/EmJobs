@@ -19,3 +19,10 @@ def test_criteria_cover_paris_london_and_every_contract():
     assert {place.city for place in criteria.places} >= {"Paris", "Londres"}
     assert {name for name, _ in criteria.kinds} == set(KINDS)
     assert criteria.families and all(f.weight > 0 for f in criteria.families)
+
+
+def test_source_metiers_are_known_families():
+    from emjobs.config import load_criteria, load_sources
+    known = {family.name for family in load_criteria().families}
+    for source in load_sources():
+        assert set(source.families) <= known, (source.name, set(source.families) - known)
