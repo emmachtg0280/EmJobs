@@ -161,3 +161,26 @@ def test_eightfold_falls_back_to_pcsx_search():
     source = Source("Kering", "eightfold", "careers.kering.com/kering.com", "Grands groupes", "kering.com")
     [job] = eightfold(source, Session())
     assert job.url == "https://careers.kering.com/careers/job/9" and job.locations == ["Paris, France"]
+
+
+def test_richemont_reads_cards_and_stops_on_empty_page():
+    from emjobs.connectors import richemont
+
+    card = ('<div class="card"><div class="card-body"><h2 class="card-title"><a class="stretched-link js-view-job" '
+            'href="/en/jobs/jr137355/data-analyst-intern/">Data Analyst Intern</a></h2>'
+            '<ul class="list-inline job-meta"><li class="list-inline-item"> Cartier </li>'
+            '<li class="list-inline-item"> Marketing </li><li class="list-inline-item"> Paris, FR </li></ul></div></div>')
+
+    class Page:
+        def __init__(self, text):
+            self.text = text
+        def raise_for_status(self): pass
+
+    class Session:
+        def get(self, url, params=None, **kwargs):
+            return Page(card if params["page"] == 1 else "")
+
+    source = Source("Richemont", "richemont", "careers.richemont.com", "Grands groupes", "richemont.com")
+    [job] = richemont(source, Session())
+    assert job.title == "Data Analyst Intern" and job.company == "Cartier" and job.locations == ["Paris, FR"]
+    assert job.url == "https://careers.richemont.com/en/jobs/jr137355/data-analyst-intern/"
