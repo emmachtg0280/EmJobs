@@ -1074,6 +1074,14 @@ secteur = "Grands groupes"
 domaine = "chanel.com"
 metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
 
+[[source]]
+nom = "Hermès"
+ats = "oracle"
+slug = "fa-eoic-saasfaprod1.fa.ocs.oraclecloud.com/CX"
+secteur = "Grands groupes"
+domaine = "hermes.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+
 # ── Grands groupes : sites carrière à consulter ──────────────────────────────
 # ats = "lien" : l'entreprise apparaît dans l'onglet Entreprises avec un lien
 # vers son site carrière, mais ses offres ne sont pas lues automatiquement
