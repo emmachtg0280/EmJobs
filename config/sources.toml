@@ -1105,10 +1105,11 @@ metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX
 
 [[source]]
 nom = "Kering"
-ats = "lien"
-slug = "https://www.kering.com/en/talent/job-offers/"
+ats = "eightfold"
+slug = "careers.kering.com/kering.com"
 secteur = "Grands groupes"
 domaine = "kering.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
 
 [[source]]
 nom = "Estée Lauder Companies"
@@ -1217,3 +1218,19 @@ ats = "ashby"
 slug = "ramp"
 secteur = "Fintech"
 domaine = "ramp.com"
+
+[[source]]
+nom = "Coty"
+ats = "successfactors"
+slug = "careers.coty.com"
+secteur = "Grands groupes"
+domaine = "coty.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+
+[[source]]
+nom = "Microsoft"
+ats = "eightfold"
+slug = "apply.careers.microsoft.com/microsoft.com"
+secteur = "Grands groupes"
+domaine = "microsoft.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
