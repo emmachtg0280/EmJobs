@@ -106,7 +106,7 @@ def test_talentbrew_reads_result_cards():
 
 class _Json:
     def __init__(self, payload):
-        self.payload, self.text = payload, ""
+        self.payload, self.text, self.status_code = payload, "", 200
 
     def raise_for_status(self):
         pass
@@ -143,3 +143,21 @@ def test_eightfold_reads_positions():
     source = Source("Exemple", "eightfold", "explore.jobs.example.net/example.com", "Grands groupes", "example.com")
     [job] = eightfold(source, _Session(_Json({"positions": [hit]})))
     assert job.title == "Product Intern" and job.url.endswith("/careers/job/7") and job.published == "2026-12-18"
+
+
+def test_eightfold_falls_back_to_pcsx_search():
+    from emjobs.connectors import eightfold
+
+    class Session:
+        def get(self, url, **kwargs):
+            if "pcsx" in url:
+                return _Json({"data": {"count": 1, "positions": [
+                    {"name": "Data Intern", "locations": ["Paris, France"], "postedTs": 1797552000,
+                     "positionUrl": "/careers/job/9"}]}})
+            reply = _Json({})
+            reply.status_code = 403
+            return reply
+
+    source = Source("Kering", "eightfold", "careers.kering.com/kering.com", "Grands groupes", "kering.com")
+    [job] = eightfold(source, Session())
+    assert job.url == "https://careers.kering.com/careers/job/9" and job.locations == ["Paris, France"]
