@@ -1166,10 +1166,11 @@ domaine = "sky.com"
 
 [[source]]
 nom = "Just Eat Takeaway"
-ats = "lien"
-slug = "https://careers.justeattakeaway.com/global/en"
+ats = "phenom"
+slug = "careers.justeattakeaway.com/global/en"
 secteur = "Grands groupes"
 domaine = "justeattakeaway.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Google"
