@@ -37,6 +37,7 @@ class Source:
     sector: str
     domain: str = ""
     ai: bool = False
+    families: tuple[str, ...] = ()  # vide = tous les métiers ; sinon seulement ceux-ci (grands groupes non tech)
 
     @property
     def collected(self) -> bool:
@@ -136,7 +137,7 @@ def load_sources() -> tuple[Source, ...]:
     if not isinstance(rows, list) or not rows:
         raise ConfigError("config/sources.toml : aucun bloc [[source]] trouvé")
     sources, names = [], set()
-    allowed = {"nom", "ats", "slug", "secteur", "domaine", "ia", "actif"}
+    allowed = {"nom", "ats", "slug", "secteur", "domaine", "ia", "actif", "metiers"}
     for index, row in enumerate(rows, 1):
         where = f"config/sources.toml, source n°{index} ({row.get('nom', '?')})"
         unknown = set(row) - allowed
@@ -158,12 +159,16 @@ def load_sources() -> tuple[Source, ...]:
         for flag in ("ia", "actif"):
             if flag in row and not isinstance(row[flag], bool):
                 raise ConfigError(f"{where} : « {flag} » doit valoir true ou false")
+        families = row.get("metiers", [])
+        if not isinstance(families, list) or not all(isinstance(f, str) and f.strip() for f in families):
+            raise ConfigError(f"{where} : « metiers » doit être une liste de noms de métiers, ex. [\"Data\"]")
         name = row["nom"].strip()
         if name.casefold() in names:
             raise ConfigError(f"{where} : l'entreprise « {name} » est déjà présente")
         names.add(name.casefold())
         if row.get("actif", True):
-            sources.append(Source(name, ats, slug, row["secteur"].strip(), domain, bool(row.get("ia", False))))
+            sources.append(Source(name, ats, slug, row["secteur"].strip(), domain, bool(row.get("ia", False)),
+                                  tuple(f.strip() for f in families)))
     return tuple(sources)
 
 

@@ -112,3 +112,13 @@ Sinon, la collecte tourne toute seule toutes les 2 heures, de 6 h à 22 h.
 Tu peux ouvrir ce dépôt dans Claude Code (ou un Codespace GitHub) et
 demander par exemple : « ajoute Hugging Face aux sources » ou « affiche aussi
 les alternances ». Lance les tests avec `python -m pytest -q`.
+
+## Limiter une grande entreprise aux postes tech
+
+Pour une maison de luxe ou un groupe non tech, ajoute `metiers` dans son bloc de
+`config/sources.toml` : seuls ces métiers seront affichés (noms exacts des blocs
+`[[metier]]` de `config/criteres.toml`).
+
+```toml
+metiers = ["Data", "Product Management", "Design & UX Research"]
+```

@@ -9,6 +9,9 @@
 #   secteur  : regroupement affiché dans les filtres et l'onglet Sources
 #   domaine  : site de l'entreprise, utilisé pour son logo
 #   ia       : true si l'entreprise fait de l'IA son cœur de métier (bonus de pertinence)
+#   metiers  : (facultatif) limite l'entreprise à certains métiers, par ex. pour un grand
+#              groupe de luxe où l'on ne veut que les postes tech : ["Data", "Product Management"]
+#              (noms exacts des blocs [[metier]] de config/criteres.toml)
 #
 # Pour Workday, le slug s'écrit "hôte/tenant/site", par exemple
 #   nvidia.wd5.myworkdayjobs.com/nvidia/NVIDIAExternalCareerSite
@@ -1060,6 +1063,16 @@ ats = "greenhouse"
 slug = "janestreet"
 secteur = "Banque & finance"
 domaine = "janestreet.com"
+
+# ── Grands groupes lus automatiquement (postes tech uniquement) ──────────────
+
+[[source]]
+nom = "CHANEL"
+ats = "workday"
+slug = "cc.wd3.myworkdayjobs.com/cc/ChanelCareers"
+secteur = "Grands groupes"
+domaine = "chanel.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
 
 # ── Grands groupes : sites carrière à consulter ──────────────────────────────
 # ats = "lien" : l'entreprise apparaît dans l'onglet Entreprises avec un lien

@@ -49,3 +49,14 @@ def test_undated_offer_keeps_its_first_seen_date(monkeypatch):
     previous = [{"url": "https://jobs.ashbyhq.com/startup/2", "published": "2026-10-02"}]
     offers, _ = collector.collect(previous, sources=(STARTUP,))
     assert offers[0].published == "2026-10-02" and offers[0].published_inferred
+
+
+def test_source_metiers_keep_only_listed_families(monkeypatch):
+    def board(source, session):
+        return [RawJob("Stage Data Analyst", ["Paris, France"], "https://x.example.com/1", "2026-11-20"),
+                RawJob("Stage Assistant Chef de Produit Maquillage", ["Paris, France"], "https://x.example.com/2", "2026-11-20")]
+
+    monkeypatch.setitem(collector.CONNECTORS, "ashby", board)
+    tech_only = Source("Maison", "ashby", "x", "Grands groupes", "x.example.com", False, ("Data",))
+    offers, _ = collector.collect([], sources=(tech_only,))
+    assert [o.title for o in offers] == ["Stage Data Analyst"]
