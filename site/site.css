@@ -304,6 +304,10 @@ footer{padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);fo
 .card:has(.card-variants[open]){z-index:3}
 .card-variants{position:relative;z-index:2;flex:none;margin-left:auto}
 .card-variants[hidden]{display:none}
+.card-people{position:relative;z-index:2;flex:none;margin-left:auto;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:#ffffffcc;color:var(--accent);font-size:12px;font-weight:650;line-height:16px;text-decoration:none}
+.card-people:hover{background:#edeaf3;border-color:#c6bcd7}
+.card-people:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card-variants:not([hidden])~.card-people{margin-left:6px}
 .card-variants summary{display:flex;align-items:center;gap:3px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:#ffffffcc;color:var(--accent);font-size:12px;font-weight:650;line-height:16px;list-style:none;cursor:pointer}
 .card-variants summary::-webkit-details-marker{display:none}
 .card-variants summary::after{content:"⌄";font-size:12px;line-height:1;transform:translateY(-2px)}
