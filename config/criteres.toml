@@ -160,7 +160,7 @@ metiers = ["product security", "product engineer", "product engineering", "produ
            "middle office", "back office", "kyc", "talent acquisition", "recruiter", "recruitment",
            "recrutement", "charge de recrutement",
            # Faux amis de la famille Data.
-           "data entry", "saisie de donnees", "data center", "data centre", "datacenter", "data engineer",
+           "do not apply", "data entry", "saisie de donnees", "data center", "data centre", "datacenter", "data engineer",
            # Métiers de la finance qui parlent de « produits » financiers.
            "conformite", "compliance", "actuaire", "actuarial", "actuariat", "risques de credit",
            "credit risk", "risk", "risque", "risques", "etf", "equities", "gestion actions",
