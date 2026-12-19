@@ -1082,6 +1082,14 @@ secteur = "Grands groupes"
 domaine = "hermes.com"
 metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
 
+[[source]]
+nom = "LVMH"
+ats = "lvmh"
+slug = "lvmh"
+secteur = "Grands groupes"
+domaine = "lvmh.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+
 # ── Grands groupes : sites carrière à consulter ──────────────────────────────
 # ats = "lien" : l'entreprise apparaît dans l'onglet Entreprises avec un lien
 # vers son site carrière, mais ses offres ne sont pas lues automatiquement
@@ -1093,13 +1101,6 @@ ats = "lien"
 slug = "https://careers.loreal.com/en"
 secteur = "Grands groupes"
 domaine = "loreal.com"
-
-[[source]]
-nom = "LVMH"
-ats = "lien"
-slug = "https://www.lvmh.com/en/join-us/our-job-offers"
-secteur = "Grands groupes"
-domaine = "lvmh.com"
 
 [[source]]
 nom = "Kering"

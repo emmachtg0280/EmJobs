@@ -60,3 +60,24 @@ def test_source_metiers_keep_only_listed_families(monkeypatch):
     tech_only = Source("Maison", "ashby", "x", "Grands groupes", "x.example.com", False, ("Data",))
     offers, _ = collector.collect([], sources=(tech_only,))
     assert [o.title for o in offers] == ["Stage Data Analyst"]
+
+
+def test_lvmh_reads_algolia_hits_and_builds_public_links():
+    from emjobs.connectors import lvmh
+
+    class Reply:
+        def raise_for_status(self): pass
+        def json(self):
+            return {"results": [{"nbPages": 1, "hits": [
+                {"objectID": "LVM1", "name": "Stage - Data Analyst", "city": "Paris", "country": "France",
+                 "contract": "Internship", "requiredExperience": "Beginner", "maison": "Sephora",
+                 "publicationTimestamp": 1797552000000, "description": "<p>Mission</p>"}]}]}
+
+    class Session:
+        def post(self, url, **kwargs):
+            assert "algolia.net" in url
+            return Reply()
+
+    [job] = lvmh(Source("LVMH", "lvmh", "lvmh", "Grands groupes", "lvmh.com"), Session())
+    assert job.url == "https://www.lvmh.com/en/join-us/our-job-offers/LVM1"
+    assert job.company == "Sephora" and job.locations == ["Paris, France"] and job.published == "2026-12-18"
