@@ -10,13 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = ROOT / "config"
 ATS = {"greenhouse", "lever", "ashby", "smartrecruiters", "workday", "oracle", "successfactors",
-       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lvmh", "talentbrew", "amazonjobs", "googlecareers", "eightfold", "lien"}
+       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lvmh", "talentbrew", "amazonjobs", "googlecareers", "eightfold", "richemont", "lien"}
 _HOST = r"[a-z0-9-]+(?:\.[a-z0-9-]+)+"
 _SLUG = {
     # "lien": a career site listed on the Entreprises tab but not collected (slug = its https address).
     "lien": r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:/[A-Za-z0-9._~%/?=&#-]*)?",
     "socgen": _HOST, "talentsoft": _HOST, "cagroup": _HOST,
     "avature": r"[a-z0-9-]+\.avature\.net/[A-Za-z0-9_-]+",
+    "richemont": _HOST,
     "talentbrew": r"[a-z0-9-]+(?:\.[a-z0-9-]+)+/[a-z]{2}",
     "eightfold": r"[a-z0-9-]+(?:\.[a-z0-9-]+)+/[a-z0-9-]+(?:\.[a-z0-9-]+)+",
     "workday": r"[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+",
@@ -81,6 +82,8 @@ class Source:
         if self.ats == "talentbrew":
             host, lang = self.slug.split("/")
             return f"https://{host}/{lang}/search-jobs"
+        if self.ats == "richemont":
+            return f"https://{self.slug}/en/jobs/"
         if self.ats == "eightfold":
             return f"https://{self.slug.split('/')[0]}/careers"
         if self.ats == "googlecareers":

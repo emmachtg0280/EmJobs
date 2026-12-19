@@ -767,10 +767,44 @@ def eightfold(source: Source, session: requests.Session) -> list[RawJob]:
     return list(jobs.values())
 
 
+# Richemont (Cartier, Van Cleef & Arpels, Montblanc…) : site carrière maison, liste HTML paginée (20 offres par page,
+# ?page=N), brand / métier / lieu dans la fiche. slug = hôte, ex. careers.richemont.com.
+_RICHEMONT_MAX_PAGES = 80
+
+
+def richemont(source: Source, session: requests.Session) -> list[RawJob]:
+    host = source.slug
+    jobs: dict[str, RawJob] = {}
+    for page in range(1, _RICHEMONT_MAX_PAGES + 1):
+        response = session.get(f"https://{host}/en/jobs/", params={"page": page},
+                               headers={**HEADERS, "Accept": "text/html"}, timeout=TIMEOUT)
+        response.raise_for_status()
+        cards = re.findall(
+            r'class="card-title"><a [^>]*href="(/en/jobs/jr\d+/[^"]*)"[^>]*>(.*?)</a></h2>.*?job-meta">(.*?)</ul>',
+            response.text, re.S)
+        if not cards:
+            if page == 1:
+                raise ValueError("liste Richemont inattendue")
+            break
+        fresh = 0
+        for link, title, meta in cards:
+            url = f"https://{host}{html.unescape(link)}"
+            if url in jobs:
+                continue
+            fresh += 1
+            items = [plain_text(item) for item in re.findall(r"<li[^>]*>(.*?)</li>", meta, re.S)]
+            jobs[url] = RawJob(title=plain_text(title), locations=[items[2]] if len(items) > 2 else [],
+                               url=url, company=items[0] if items else "")
+        if not fresh:
+            break
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
               "recruitee": recruitee, "socgen": socgen, "bpce": bpce, "talentsoft": talentsoft,
               "avature": avature, "cagroup": cagroup, "lvmh": lvmh, "talentbrew": talentbrew,
               "amazonjobs": amazonjobs, "googlecareers": googlecareers,
-              "eightfold": eightfold}
+              "eightfold": eightfold,
+              "richemont": richemont}
