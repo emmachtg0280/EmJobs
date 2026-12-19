@@ -177,7 +177,7 @@ def _patient(send, *args, attempts: int = 4, **kwargs) -> requests.Response:
 
 
 # Searches sent to platforms that cannot list a whole catalogue cheaply.
-SEARCH_TERMS = ("product", "produit", "intern", "internship", "stage", "graduate", "UX", "growth")
+SEARCH_TERMS = ("product", "produit", "intern", "internship", "stage", "graduate", "UX", "growth", "data", "digital")
 # Fallback when a Workday board has no Paris/London location filter.
 WORKDAY_TERMS = ("product", "produit", "intern", "graduate", "UX", "growth")
 
@@ -298,12 +298,16 @@ def successfactors(source: Source, session: requests.Session) -> list[RawJob]:
             page = _patient(session.get, base, params={"q": term, "startrow": start},
                             headers={"Accept": "text/html"}).text
             rows = row_pattern.findall(page)
+            if not rows:  # variante « tuiles » (Coty…) : <li class="job-tile …"> au lieu d'un tableau
+                rows = ["<li " + part for part in page.split('<li class="job-tile')[1:]]
             for row in rows:
-                link = re.search(r'href="(/[^"]*?/job/[^"]+?/(\d+)/)"[^>]*>(.*?)</a>', row, re.S)
+                link = re.search(r'href="(/(?:[^"]*?/)?job/[^"]+?/(\d+)/)"[^>]*>(.*?)</a>', row, re.S)
                 if not link or link.group(2) in found:
                     continue
-                location = re.search(r'class="jobLocation"[^>]*>(.*?)</span>', row, re.S)
-                published = re.search(r'class="jobDate"[^>]*>(.*?)</span>', row, re.S)
+                location = (re.search(r'class="jobLocation"[^>]*>(.*?)</span>', row, re.S)
+                            or re.search(r'section-location-value">(.*?)</div>', row, re.S))
+                published = (re.search(r'class="jobDate"[^>]*>(.*?)</span>', row, re.S)
+                             or re.search(r'section-date-value">(.*?)</div>', row, re.S))
                 url = f"https://{host}{html.unescape(link.group(1))}"
 
                 def details(job: RawJob, url=url) -> None:
@@ -698,32 +702,64 @@ def googlecareers(source: Source, session: requests.Session) -> list[RawJob]:
     return list(jobs.values())
 
 
-# Eightfold : portails carrière « explore.jobs.<entreprise> » (Netflix…). L'API publique /api/apply/v2/jobs liste les offres ;
-# slug = « hôte/domaine », ex. explore.jobs.netflix.net/netflix.com.
+# Eightfold : portails carrière « explore.jobs.<entreprise> » ou « careers.<entreprise> » (Netflix, Kering…).
+# Deux API publiques existent selon le client : /api/apply/v2/jobs (ancienne) et /api/pcsx/search (récente, 10 offres par
+# page). On essaie l'ancienne puis la récente. slug = « hôte/domaine », ex. careers.kering.com/kering.com.
 _EIGHTFOLD_PLACES = ("Paris", "London", "Dublin")
+
+
+def _eightfold_day(stamp) -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime(stamp)) if isinstance(stamp, int) and stamp > 0 else ""
 
 
 def eightfold(source: Source, session: requests.Session) -> list[RawJob]:
     host, domain = source.slug.split("/")
     jobs: dict[str, RawJob] = {}
+    legacy_works = False
     for place in _EIGHTFOLD_PLACES:
-        for start in range(0, 500, 50):
-            response = session.get(f"https://{host}/api/apply/v2/jobs", headers=HEADERS, timeout=TIMEOUT,
-                                   params={"domain": domain, "start": start, "num": 50, "location": place})
+        legacy = session.get(f"https://{host}/api/apply/v2/jobs", headers=HEADERS, timeout=TIMEOUT,
+                             params={"domain": domain, "start": 0, "num": 50, "location": place})
+        if legacy.status_code == 200:
+            legacy_works = True
+            start = 0
+            while True:
+                positions = legacy.json().get("positions")
+                if not isinstance(positions, list):
+                    raise ValueError("réponse Eightfold inattendue")
+                for hit in positions:
+                    url = str(hit.get("canonicalPositionUrl") or "")
+                    if url and url not in jobs:
+                        jobs[url] = RawJob(
+                            title=str(hit.get("name") or ""), locations=[str(hit.get("location") or "")], url=url,
+                            published=_eightfold_day(hit.get("t_create")),
+                            description=plain_text(hit.get("job_description") or ""))
+                start += 50
+                if len(positions) < 50 or start >= 500:
+                    break
+                legacy = session.get(f"https://{host}/api/apply/v2/jobs", headers=HEADERS, timeout=TIMEOUT,
+                                     params={"domain": domain, "start": start, "num": 50, "location": place})
+                legacy.raise_for_status()
+            continue
+        if legacy_works:  # cette ville n'a rien à renvoyer par l'ancienne API : on ne bascule pas
+            continue
+        start = 0
+        while start < 600:
+            response = session.get(f"https://{host}/api/pcsx/search", headers=HEADERS, timeout=TIMEOUT,
+                                   params={"domain": domain, "query": "", "location": place, "start": start})
             response.raise_for_status()
-            positions = response.json().get("positions")
+            data = (response.json().get("data") or {})
+            positions = data.get("positions")
             if not isinstance(positions, list):
                 raise ValueError("réponse Eightfold inattendue")
             for hit in positions:
-                url = str(hit.get("canonicalPositionUrl") or "")
-                if not url or url in jobs:
+                path = str(hit.get("positionUrl") or "")
+                if not path.startswith("/") or f"https://{host}{path}" in jobs:
                     continue
-                created = hit.get("t_create")
-                jobs[url] = RawJob(
-                    title=str(hit.get("name") or ""), locations=[str(hit.get("location") or "")], url=url,
-                    published=time.strftime("%Y-%m-%d", time.gmtime(created)) if isinstance(created, int) else "",
-                    description=plain_text(hit.get("job_description") or ""))
-            if len(positions) < 50:
+                url = f"https://{host}{path}"
+                jobs[url] = RawJob(title=str(hit.get("name") or ""), locations=[str(x) for x in hit.get("locations") or []],
+                                   url=url, published=_eightfold_day(hit.get("postedTs") or hit.get("creationTs")))
+            start += len(positions)
+            if not positions or start >= int(data.get("count") or 0):
                 break
     return list(jobs.values())
 
