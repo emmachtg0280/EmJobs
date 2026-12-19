@@ -1159,10 +1159,11 @@ metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Sky"
-ats = "lien"
-slug = "https://careers.sky.com/"
+ats = "workday"
+slug = "sky.wd3.myworkdayjobs.com/sky/sky_careers"
 secteur = "Grands groupes"
 domaine = "sky.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Just Eat Takeaway"
