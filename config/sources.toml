@@ -1127,10 +1127,11 @@ domaine = "richemont.com"
 
 [[source]]
 nom = "Pernod Ricard"
-ats = "lien"
-slug = "https://www.pernod-ricard.com/en/careers"
+ats = "workday"
+slug = "pernodricard.wd3.myworkdayjobs.com/pernodricard/pernod-ricard"
 secteur = "Grands groupes"
 domaine = "pernod-ricard.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "AXA"
