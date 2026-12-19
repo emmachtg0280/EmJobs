@@ -1072,7 +1072,7 @@ ats = "workday"
 slug = "cc.wd3.myworkdayjobs.com/cc/ChanelCareers"
 secteur = "Grands groupes"
 domaine = "chanel.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Hermès"
@@ -1080,7 +1080,7 @@ ats = "oracle"
 slug = "fa-eoic-saasfaprod1.fa.ocs.oraclecloud.com/CX"
 secteur = "Grands groupes"
 domaine = "hermes.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "LVMH"
@@ -1088,7 +1088,7 @@ ats = "lvmh"
 slug = "lvmh"
 secteur = "Grands groupes"
 domaine = "lvmh.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "L'Oréal"
@@ -1096,7 +1096,7 @@ ats = "talentbrew"
 slug = "careers.loreal.com/en"
 secteur = "Grands groupes"
 domaine = "loreal.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 # ── Grands groupes : sites carrière à consulter ──────────────────────────────
 # ats = "lien" : l'entreprise apparaît dans l'onglet Entreprises avec un lien
@@ -1109,7 +1109,7 @@ ats = "eightfold"
 slug = "careers.kering.com/kering.com"
 secteur = "Grands groupes"
 domaine = "kering.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Estée Lauder Companies"
@@ -1173,7 +1173,7 @@ ats = "googlecareers"
 slug = "google"
 secteur = "Grands groupes"
 domaine = "google.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Amazon"
@@ -1181,7 +1181,7 @@ ats = "amazonjobs"
 slug = "amazon"
 secteur = "Grands groupes"
 domaine = "amazon.jobs"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Netflix"
@@ -1189,7 +1189,7 @@ ats = "eightfold"
 slug = "explore.jobs.netflix.net/netflix.com"
 secteur = "Grands groupes"
 domaine = "netflix.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Pinterest"
@@ -1225,7 +1225,7 @@ ats = "successfactors"
 slug = "careers.coty.com"
 secteur = "Grands groupes"
 domaine = "coty.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Microsoft"
@@ -1233,4 +1233,4 @@ ats = "eightfold"
 slug = "apply.careers.microsoft.com/microsoft.com"
 secteur = "Grands groupes"
 domaine = "microsoft.com"
-metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+metiers = ["Data", "Product Management", "Design & UX Research"]
