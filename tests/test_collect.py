@@ -81,3 +81,24 @@ def test_lvmh_reads_algolia_hits_and_builds_public_links():
     [job] = lvmh(Source("LVMH", "lvmh", "lvmh", "Grands groupes", "lvmh.com"), Session())
     assert job.url == "https://www.lvmh.com/en/join-us/our-job-offers/LVM1"
     assert job.company == "Sephora" and job.locations == ["Paris, France"] and job.published == "2026-12-18"
+
+
+def test_talentbrew_reads_result_cards():
+    from emjobs.connectors import talentbrew
+
+    page = ('<section id="search-results" data-total-pages="1"></section><ul>'
+            '<li><a class="search-results-list__job-link" href="/en/job/paris/data-analyst-intern/3456/1" data-job-id="1">'
+            '<h3 class="search-results-list__job-title">Data Analyst Intern</h3>'
+            '<span class="search-results-list__job-info job-location">Paris, France</span></a></li></ul>')
+
+    class Reply:
+        text = page
+        def raise_for_status(self): pass
+
+    class Session:
+        def get(self, url, **kwargs):
+            return Reply()
+
+    [job] = talentbrew(Source("Groupe", "talentbrew", "careers.example.com/en", "Grands groupes", "example.com"), Session())
+    assert job.title == "Data Analyst Intern" and job.locations == ["Paris, France"]
+    assert job.url == "https://careers.example.com/en/job/paris/data-analyst-intern/3456/1"

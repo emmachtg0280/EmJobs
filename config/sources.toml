@@ -1090,17 +1090,18 @@ secteur = "Grands groupes"
 domaine = "lvmh.com"
 metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
 
+[[source]]
+nom = "L'Oréal"
+ats = "talentbrew"
+slug = "careers.loreal.com/en"
+secteur = "Grands groupes"
+domaine = "loreal.com"
+metiers = ["Data", "Product Management", "Product Ops & Analytics", "Design & UX Research", "Growth & Strategy"]
+
 # ── Grands groupes : sites carrière à consulter ──────────────────────────────
 # ats = "lien" : l'entreprise apparaît dans l'onglet Entreprises avec un lien
 # vers son site carrière, mais ses offres ne sont pas lues automatiquement
 # (site sans accès public pour les robots). Le « slug » est l'adresse du site.
-
-[[source]]
-nom = "L'Oréal"
-ats = "lien"
-slug = "https://careers.loreal.com/en"
-secteur = "Grands groupes"
-domaine = "loreal.com"
 
 [[source]]
 nom = "Kering"
