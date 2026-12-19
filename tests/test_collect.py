@@ -184,3 +184,32 @@ def test_richemont_reads_cards_and_stops_on_empty_page():
     [job] = richemont(source, Session())
     assert job.title == "Data Analyst Intern" and job.company == "Cartier" and job.locations == ["Paris, FR"]
     assert job.url == "https://careers.richemont.com/en/jobs/jr137355/data-analyst-intern/"
+
+
+def test_phenom_reads_embedded_json_and_paginates():
+    import json as _json
+
+    from emjobs.connectors import phenom
+
+    def page(jobs):
+        data = {"status": 200, "totalHits": 11, "data": {"jobs": jobs}}
+        return "<script>phApp.ddo = {\"eagerLoadRefineSearch\":" + _json.dumps(data) + ",\"x\":1}</script>"
+
+    first = [{"jobId": f"R_{n}", "title": f"Data Intern {n}", "cityStateCountry": "London, United Kingdom",
+              "postedDate": "2026-12-01T00:00:00.000+0000"} for n in range(10)]
+    second = [{"jobId": "R_10", "title": "Junior Product Manager", "city": "Dublin", "country": "Ireland"}]
+
+    class Page:
+        def __init__(self, text):
+            self.text = text
+        def raise_for_status(self): pass
+
+    class Session:
+        def get(self, url, params=None, **kwargs):
+            return Page(page(first if params["from"] == 0 else second))
+
+    source = Source("Just Eat Takeaway", "phenom", "careers.justeattakeaway.com/global/en", "Grands groupes", "justeattakeaway.com")
+    jobs = phenom(source, Session())
+    assert len(jobs) == 11
+    assert jobs[0].url == "https://careers.justeattakeaway.com/global/en/job/R_0/Data-Intern-0"
+    assert jobs[0].published == "2026-12-01" and jobs[-1].locations == ["Dublin, Ireland"]

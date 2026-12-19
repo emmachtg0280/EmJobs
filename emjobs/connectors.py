@@ -800,6 +800,44 @@ def richemont(source: Source, session: requests.Session) -> list[RawJob]:
     return list(jobs.values())
 
 
+# Phenom (Just Eat Takeaway…) : la page de résultats embarque déjà les offres en JSON (eagerLoadRefineSearch),
+# 10 par page via ?from=N. slug = "hôte/région/langue", ex. careers.justeattakeaway.com/global/en.
+_PHENOM_MAX_PAGES = 60
+
+
+def phenom(source: Source, session: requests.Session) -> list[RawJob]:
+    host, region, lang = source.slug.split("/")
+    base = f"https://{host}/{region}/{lang}"
+    jobs: dict[str, RawJob] = {}
+    total = None
+    for page in range(_PHENOM_MAX_PAGES):
+        response = session.get(f"{base}/search-results", params={"from": page * 10, "s": 1},
+                               headers={**HEADERS, "Accept": "text/html"}, timeout=TIMEOUT)
+        response.raise_for_status()
+        marker = re.search(r'"eagerLoadRefineSearch":(?=\{"status")', response.text)
+        if not marker:
+            raise ValueError("liste Phenom inattendue")
+        data, _ = json.JSONDecoder().raw_decode(response.text[marker.end():])
+        hits = (data.get("data") or {}).get("jobs") or []
+        total = data.get("totalHits", total)
+        if not hits:
+            break
+        for hit in hits:
+            job_id = str(hit.get("jobId") or hit.get("reqId") or "")
+            title = plain_text(hit.get("title") or "")
+            if not job_id or not title or job_id in jobs:
+                continue
+            slug = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-")
+            place = hit.get("cityStateCountry") or ", ".join(
+                part for part in (hit.get("city"), hit.get("country")) if part)
+            jobs[job_id] = RawJob(title=title, locations=[place] if place else [],
+                                  url=f"{base}/job/{job_id}/{slug}",
+                                  published=iso_day(hit.get("postedDate") or ""))
+        if total is not None and (page + 1) * 10 >= int(total):
+            break
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
@@ -807,4 +845,5 @@ CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "avature": avature, "cagroup": cagroup, "lvmh": lvmh, "talentbrew": talentbrew,
               "amazonjobs": amazonjobs, "googlecareers": googlecareers,
               "eightfold": eightfold,
-              "richemont": richemont}
+              "richemont": richemont,
+              "phenom": phenom}
