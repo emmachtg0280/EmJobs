@@ -1,7 +1,7 @@
 [project]
 name = "em-jobs"
 version = "1.0.0"
-description = "Stages, VIE et premiers postes product, UX et growth à Paris et Londres"
+description = "Stages, VIE et premiers postes product, data, UX et growth à Paris et Londres"
 requires-python = ">=3.11"
 dependencies = ["requests>=2.32"]
 

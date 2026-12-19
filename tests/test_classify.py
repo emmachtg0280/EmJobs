@@ -19,6 +19,17 @@ PARIS, LONDON = ["Paris, France"], ["London, United Kingdom"]
     ("Graduate Product Designer 2027", "Graduate", "Design & UX Research"),
     ("Junior Product Owner", "Junior", "Product Management"),
     ("VIE - Product Owner", "VIE", "Product Management"),
+    # Data généraliste, y compris dans les grands groupes hors tech.
+    ("Data Product Owner Intern", "Stage", "Data"),
+    ("Stage - Data Analyst (H/F)", "Stage", "Data"),
+    ("Data Scientist Internship", "Stage", "Data"),
+    ("Junior Data Owner", "Junior", "Data"),
+    ("Graduate Data Product Manager 2027", "Graduate", "Data"),
+    ("Stagiaire Chef de projet data - Beauty Tech", "Stage", "Data"),
+    ("Tech Product Owner Data Insights - Junior", "Junior", "Data"),
+    ("Stage Chef de projet digital (H/F)", "Stage", "Product Management"),
+    ("Product Analytics Intern", "Stage", "Product Ops & Analytics"),
+    ("Digital Product Designer Intern", "Stage", "Design & UX Research"),
 ])
 def test_early_career_product_roles_are_kept(title, kind, family):
     match = classify(title, PARIS)
@@ -33,7 +44,10 @@ def test_early_career_product_roles_are_kept(title, kind, family):
     "Product Manager Apprentice, Checkout",
     "Account Executive Product - Fraud & Risk",
     "Legal Intern - Product & Compliance",
-    "Data Scientist Internship",
+    "Data Engineer Intern",
+    "Data Entry Clerk Intern",
+    "Senior Data Analyst",
+    "Data Center Technician Intern",
     "Product Manager Assurance vie",  # « vie » en minuscules n'est pas un VIE
     "Stage - Chargé(e) de Conformité Produits et Services d'Investissement",
     "STAGE - Actuaire Produit H/F",

@@ -1,7 +1,7 @@
 # Em Jobs ✦ Road to Product
 
 Stages, VIE, programmes graduate et premiers postes en **product** (management,
-design, UX, ops, marketing produit) et **growth**, dans la tech et l'IA, à
+design, UX, ops, marketing produit), **data** (data product owner, analyste, data scientist) et **growth**, dans la tech et l'IA, à
 **Paris** et **Londres**.
 
 Le site est statique et hébergé sur GitHub Pages. Toutes les 2 heures, GitHub
