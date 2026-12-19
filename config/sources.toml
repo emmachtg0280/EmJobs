@@ -1148,10 +1148,11 @@ domaine = "decathlon.fr"
 
 [[source]]
 nom = "Unilever"
-ats = "lien"
-slug = "https://careers.unilever.com/"
+ats = "talentbrew"
+slug = "careers.unilever.com/en"
 secteur = "Grands groupes"
 domaine = "unilever.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Sky"
