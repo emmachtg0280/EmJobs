@@ -589,8 +589,41 @@ def lvmh(source: Source, session: requests.Session) -> list[RawJob]:
     return list(jobs.values())
 
 
+# TalentBrew (Radancy) : portails carrière de grands groupes (L'Oréal…). Pages de résultats publiques en HTML ;
+# slug = « hôte/langue », ex. careers.loreal.com/en. On lance plusieurs recherches par mot-clé, la suite du
+# filtrage (ville, contrat, métier) est faite par les critères d'Em Jobs.
+_TALENTBREW_TERMS = ("stage", "internship", "graduate", "VIE", "data", "digital", "product", "analyst")
+_TALENTBREW_MAX_PAGES = 6  # 15 offres par page, pages de 1 Mo : on reste léger
+
+
+def talentbrew(source: Source, session: requests.Session) -> list[RawJob]:
+    host, lang = source.slug.split("/")
+    jobs: dict[str, RawJob] = {}
+    for term in _TALENTBREW_TERMS:
+        total_pages = 1
+        page = 1
+        while page <= min(total_pages, _TALENTBREW_MAX_PAGES):
+            response = session.get(f"https://{host}/{lang}/search-jobs", params={"k": term, "p": page},
+                                   headers={**HEADERS, "Accept": "text/html"}, timeout=TIMEOUT)
+            response.raise_for_status()
+            text = response.text
+            pages = re.search(r'id="search-results"[^>]*data-total-pages="(\d+)"', text)
+            if not pages:
+                raise ValueError("page de résultats TalentBrew inattendue")
+            total_pages = int(pages[1])
+            for link, body in re.findall(r'<a class="search-results-list__job-link" href="([^"]+)"[^>]*>(.*?)</a>', text, re.S):
+                url = f"https://{host}{html.unescape(link)}"
+                title = re.search(r'job-title">(.*?)</h\d>', body, re.S)
+                place = re.search(r'job-location">(.*?)</span>', body, re.S)
+                if url in jobs or not title:
+                    continue
+                jobs[url] = RawJob(title=plain_text(title[1]), locations=[plain_text(place[1]) if place else ""], url=url)
+            page += 1
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
               "recruitee": recruitee, "socgen": socgen, "bpce": bpce, "talentsoft": talentsoft,
-              "avature": avature, "cagroup": cagroup, "lvmh": lvmh}
+              "avature": avature, "cagroup": cagroup, "lvmh": lvmh, "talentbrew": talentbrew}
