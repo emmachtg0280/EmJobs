@@ -921,6 +921,23 @@ def danone(source: Source, session: requests.Session) -> list[RawJob]:
     return list(jobs.values())
 
 
+def manuel(source: Source, session: requests.Session) -> list[RawJob]:
+    """Offres vérifiées à la main (config/offres_manuelles.toml) pour un site qui bloque les robots."""
+    from .config import CONFIG_DIR
+    import tomllib
+
+    data = tomllib.loads((CONFIG_DIR / "offres_manuelles.toml").read_text(encoding="utf-8"))
+    jobs = []
+    for row in data.get("offre", []):
+        if row.get("source") != source.name:
+            continue
+        if not row.get("titre") or not row.get("url") or not row.get("lieu"):
+            raise ValueError("offre manuelle incomplète (titre, lieu et url requis)")
+        jobs.append(RawJob(title=str(row["titre"]), locations=[str(row["lieu"])], url=str(row["url"]),
+                           published=str(row.get("publiee", ""))))
+    return jobs
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
@@ -931,4 +948,4 @@ CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "richemont": richemont,
               "phenom": phenom,
               "digitalrecruiters": digitalrecruiters,
-              "axafr": axafr, "danone": danone}
+              "axafr": axafr, "danone": danone, "manuel": manuel}
