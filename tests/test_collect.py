@@ -213,3 +213,29 @@ def test_phenom_reads_embedded_json_and_paginates():
     assert len(jobs) == 11
     assert jobs[0].url == "https://careers.justeattakeaway.com/global/en/job/R_0/Data-Intern-0"
     assert jobs[0].published == "2026-12-01" and jobs[-1].locations == ["Dublin, Ireland"]
+
+
+def test_digitalrecruiters_reads_job_ads_and_stops_at_count():
+    from emjobs.connectors import digitalrecruiters
+
+    ads = [{"url": f"{n}-data-analyst-stage-75013-paris", "title": f"Data Analyst Stage {n}",
+            "contract": "Stage", "location": "Paris"} for n in range(25)]
+
+    class Reply:
+        status_code = 200
+        headers: dict = {}
+        def __init__(self, data):
+            self.data = data
+        def raise_for_status(self): pass
+        def json(self): return self.data
+
+    class Session:
+        def post(self, url, params=None, **kwargs):
+            start = (params["page"] - 1) * 20
+            return Reply({"count": 25, "items": ads[start:start + 20]})
+
+    source = Source("Decathlon", "digitalrecruiters", "joinus.decathlon.fr", "Grands groupes", "decathlon.fr")
+    jobs = digitalrecruiters(source, Session())
+    assert len(jobs) == 25
+    assert jobs[0].url == "https://joinus.decathlon.fr/fr/annonce/0-data-analyst-stage-75013-paris"
+    assert jobs[0].locations == ["Paris"] and jobs[0].employment == "Stage"

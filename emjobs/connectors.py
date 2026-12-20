@@ -838,6 +838,38 @@ def phenom(source: Source, session: requests.Session) -> list[RawJob]:
     return list(jobs.values())
 
 
+# DigitalRecruiters (Decathlon…) : API publique du site carrière, 20 annonces par page.
+# slug = nom de domaine du site carrière, ex. joinus.decathlon.fr.
+_DR_MAX_PAGES = 80
+
+
+def digitalrecruiters(source: Source, session: requests.Session) -> list[RawJob]:
+    domain = source.slug
+    jobs: dict[str, RawJob] = {}
+    for page in range(1, _DR_MAX_PAGES + 1):
+        payload = _patient(session.post, "https://api.digitalrecruiters.com/public/v1/careers-site/job-ads",
+                           params={"domainName": domain, "limit": 20, "page": page, "locale": "fr_FR"},
+                           headers={"Content-Type": "application/json", "Accept": "application/json"},
+                           json={"filters": {}}).json()
+        items = payload.get("items") if isinstance(payload, dict) else None
+        if not isinstance(items, list):
+            raise ValueError("réponse DigitalRecruiters inattendue")
+        if not items:
+            break
+        for item in items:
+            slug = str(item.get("url") or "")
+            title = plain_text(str(item.get("title") or ""))
+            url = f"https://{domain}/fr/annonce/{slug}"
+            if not slug or not title or url in jobs:
+                continue
+            place = str(item.get("location") or "")
+            jobs[url] = RawJob(title=title, locations=[place] if place else [], url=url,
+                               employment=str(item.get("contract") or ""))
+        if page * 20 >= int(payload.get("count") or 0):
+            break
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
@@ -846,4 +878,5 @@ CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "amazonjobs": amazonjobs, "googlecareers": googlecareers,
               "eightfold": eightfold,
               "richemont": richemont,
-              "phenom": phenom}
+              "phenom": phenom,
+              "digitalrecruiters": digitalrecruiters}
