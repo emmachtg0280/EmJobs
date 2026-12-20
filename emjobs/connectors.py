@@ -162,7 +162,7 @@ def smartrecruiters(source: Source, session: requests.Session) -> list[RawJob]:
     return jobs
 
 
-def _patient(send, *args, attempts: int = 4, **kwargs) -> requests.Response:
+def _patient(send, *args, attempts: int = 5, **kwargs) -> requests.Response:
     """Retry rate limits (429) and transient 5xx with a growing pause."""
     headers = {**HEADERS, **kwargs.pop("headers", {})}
     for attempt in range(attempts):
@@ -172,7 +172,7 @@ def _patient(send, *args, attempts: int = 4, **kwargs) -> requests.Response:
             return response
         retry = response.headers.get("Retry-After", "")
         # Short pauses: a source still refusing after a few tries keeps its previous offers.
-        time.sleep(min(15, int(retry)) if retry.isdigit() else 2 * 2 ** attempt)
+        time.sleep(min(30, int(retry)) if retry.isdigit() else 3 * 2 ** attempt)
     raise AssertionError("unreachable")
 
 
