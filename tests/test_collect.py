@@ -289,3 +289,16 @@ def test_danone_reads_sitemap_and_page_location():
     assert job.title == "Data analyst intern" and job.locations == []
     job.load_details()
     assert job.locations == ["Paris, France"]
+
+
+def test_manuel_returns_only_the_named_source(tmp_path, monkeypatch):
+    import emjobs.config as config
+    from emjobs.connectors import manuel
+
+    (tmp_path / "offres_manuelles.toml").write_text(
+        '[[offre]]\nsource = "Richemont"\ntitre = "Stage Data"\nlieu = "Paris"\nurl = "https://careers.richemont.com/en/jobs/jr1/x/"\n'
+        '[[offre]]\nsource = "Autre"\ntitre = "Stage"\nlieu = "Lyon"\nurl = "https://example.com/x"\n', encoding="utf-8")
+    monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
+    source = Source("Richemont", "manuel", "careers.richemont.com", "Grands groupes", "richemont.com")
+    [job] = manuel(source, None)
+    assert job.title == "Stage Data" and job.locations == ["Paris"]
