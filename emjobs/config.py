@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = ROOT / "config"
 ATS = {"greenhouse", "lever", "ashby", "smartrecruiters", "workday", "oracle", "successfactors",
-       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lvmh", "talentbrew", "amazonjobs", "googlecareers", "eightfold", "richemont", "phenom", "digitalrecruiters", "axafr", "danone", "lien"}
+       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lvmh", "talentbrew", "amazonjobs", "googlecareers", "eightfold", "richemont", "phenom", "digitalrecruiters", "axafr", "danone", "manuel", "lien"}
 _HOST = r"[a-z0-9-]+(?:\.[a-z0-9-]+)+"
 _SLUG = {
     # "lien": a career site listed on the Entreprises tab but not collected (slug = its https address).
@@ -21,6 +21,7 @@ _SLUG = {
     "digitalrecruiters": _HOST,
     "axafr": _HOST,
     "danone": _HOST,
+    "manuel": _HOST,
     "phenom": _HOST + r"/[a-z]+/[a-z]{2}",
     "talentbrew": r"[a-z0-9-]+(?:\.[a-z0-9-]+)+/[a-z]{2}",
     "eightfold": r"[a-z0-9-]+(?:\.[a-z0-9-]+)+/[a-z0-9-]+(?:\.[a-z0-9-]+)+",
@@ -86,7 +87,7 @@ class Source:
         if self.ats == "talentbrew":
             host, lang = self.slug.split("/")
             return f"https://{host}/{lang}/search-jobs"
-        if self.ats in ("axafr", "danone"):
+        if self.ats in ("axafr", "danone", "manuel"):
             return f"https://{self.slug}/"
         if self.ats == "digitalrecruiters":
             return f"https://{self.slug}/fr/annonces"

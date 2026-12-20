@@ -1121,10 +1121,11 @@ metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Richemont"
-ats = "lien"
-slug = "https://careers.richemont.com/en/jobs/"
+ats = "manuel"
+slug = "careers.richemont.com"
 secteur = "Grands groupes"
 domaine = "richemont.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Pernod Ricard"

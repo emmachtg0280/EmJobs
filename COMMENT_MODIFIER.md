@@ -122,3 +122,19 @@ Pour une maison de luxe ou un groupe non tech, ajoute `metiers` dans son bloc de
 ```toml
 metiers = ["Data", "Product Management", "Design & UX Research"]
 ```
+
+## Ajouter à la main des offres d'un site qui bloque les robots
+
+Certains sites (par exemple Richemont) refusent les robots : l'outil ne peut pas lire leurs offres.
+Pour ceux-là, ouvrez `config/offres_manuelles.toml` et ajoutez un bloc par offre que vous avez vue vous-même :
+
+```toml
+[[offre]]
+source = "Richemont"          # nom exact de l'entreprise dans sources.toml (ats = "manuel")
+titre = "Stage Data Analyst (H/F)"
+lieu = "Paris"
+url = "https://careers.richemont.com/en/jobs/..."
+verifie = "2026-12-21"
+```
+
+L'offre passe ensuite par les mêmes critères que les autres (métier, contrat, ville). Supprimez le bloc quand l'offre n'existe plus.
