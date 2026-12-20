@@ -19,7 +19,8 @@ from .dates import start_month
 log = logging.getLogger("emjobs")
 MAX_DETAILS_PER_SOURCE = 150
 DETAIL_WORKERS = 6
-WORKDAY_WORKERS = 2  # Workday clusters rate-limit employers together.
+WORKDAY_WORKERS = 1  # Workday clusters rate-limit employers together: one board at a time.
+WORKDAY_DETAIL_WORKERS = 2
 
 
 @dataclass
@@ -87,7 +88,7 @@ def offers_from(source: Source, jobs: list[RawJob], *, criteria: Criteria, today
         candidates = [job for job in candidates if id(job) not in skipped]
         pending = pending[:MAX_DETAILS_PER_SOURCE]
     # Detail pages are independent: read them a few at a time.
-    with ThreadPoolExecutor(max_workers=DETAIL_WORKERS) as pool:
+    with ThreadPoolExecutor(max_workers=WORKDAY_DETAIL_WORKERS if source.ats == "workday" else DETAIL_WORKERS) as pool:
         list(pool.map(RawJob.load_details, pending))
     for job in candidates:
         match = classify(job.title, job.locations, employment=job.employment,
