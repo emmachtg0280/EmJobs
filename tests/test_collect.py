@@ -239,3 +239,53 @@ def test_digitalrecruiters_reads_job_ads_and_stops_at_count():
     assert len(jobs) == 25
     assert jobs[0].url == "https://joinus.decathlon.fr/fr/annonce/0-data-analyst-stage-75013-paris"
     assert jobs[0].locations == ["Paris"] and jobs[0].employment == "Stage"
+
+
+def test_axafr_reads_listing_pages_from_sitemap():
+    from emjobs.connectors import axafr
+
+    sitemap = ("<urlset><url><loc>https://recrutement.axa.fr/emplois/tech-paris/3441/1/2/4</loc></url>"
+               "<url><loc>https://recrutement.axa.fr/autre</loc></url></urlset>")
+    listing = ('<a href="/emploi/paris/stage-data-and-actuary-cat-nat-f-h/3441/46647479296">x</a>'
+               '<a href="/emploi/paris/stage-data-and-actuary-cat-nat-f-h/3441/46647479296">x</a>')
+
+    class Page:
+        def __init__(self, text):
+            self.text = text
+            self.status_code = 200
+            self.headers = {}
+        def raise_for_status(self): pass
+
+    class Session:
+        def get(self, url, **kwargs):
+            return Page(sitemap if url.endswith("sitemap.xml") else listing)
+
+    source = Source("AXA", "axafr", "recrutement.axa.fr", "Grands groupes", "axa.fr")
+    [job] = axafr(source, Session())
+    assert job.title == "Stage data and actuary cat nat (F/H)" and job.locations == ["paris"]
+    assert job.url == "https://recrutement.axa.fr/emploi/paris/stage-data-and-actuary-cat-nat-f-h/3441/46647479296"
+
+
+def test_danone_reads_sitemap_and_page_location():
+    from emjobs.connectors import danone
+
+    sitemap = ("<urlset><url><loc>https://careers.danone.com/en-global/jobs/data-analyst-intern-123-en-us.html</loc></url>"
+               "<url><loc>https://careers.danone.com/en-global/stories.html</loc></url></urlset>")
+    detail = '<x country="France" positionType="Intern" city="Paris" description="d">'
+
+    class Page:
+        def __init__(self, text):
+            self.text = text
+            self.status_code = 200
+            self.headers = {}
+        def raise_for_status(self): pass
+
+    class Session:
+        def get(self, url, **kwargs):
+            return Page(sitemap if url.endswith("sitemap.xml") else detail)
+
+    source = Source("Danone", "danone", "careers.danone.com", "Grands groupes", "danone.com")
+    [job] = danone(source, Session())
+    assert job.title == "Data analyst intern" and job.locations == []
+    job.load_details()
+    assert job.locations == ["Paris, France"]

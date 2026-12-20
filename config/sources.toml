@@ -1136,10 +1136,11 @@ metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "AXA"
-ats = "lien"
-slug = "https://recrutement.axa.fr/"
+ats = "axafr"
+slug = "recrutement.axa.fr"
 secteur = "Grands groupes"
 domaine = "axa.fr"
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Decathlon"
@@ -1263,4 +1264,12 @@ ats = "successfactors"
 slug = "jobs.puig.com"
 secteur = "Grands groupes"
 domaine = "puig.com"
+metiers = ["Data", "Product Management", "Design & UX Research"]
+
+[[source]]
+nom = "Danone"
+ats = "danone"
+slug = "careers.danone.com"
+secteur = "Grands groupes"
+domaine = "danone.com"
 metiers = ["Data", "Product Management", "Design & UX Research"]
