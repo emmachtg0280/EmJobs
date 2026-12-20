@@ -870,6 +870,57 @@ def digitalrecruiters(source: Source, session: requests.Session) -> list[RawJob]
     return list(jobs.values())
 
 
+def _sitemap_urls(session: requests.Session, host: str) -> list[str]:
+    """Pages listed in the site's own public sitemap (robots.txt allows crawling them)."""
+    response = _patient(session.get, f"https://{host}/sitemap.xml", headers={"Accept": "application/xml"})
+    return [html.unescape(u) for u in re.findall(r"<loc>\s*([^<]+?)\s*</loc>", response.text)]
+
+
+def _title_from_slug(slug: str) -> str:
+    """Readable title from an address slug: « stage data f h » → « Stage data (F/H) »."""
+    text = slug.replace("-", " ").strip()
+    text = re.sub(r"\b(?:f h|h f|f m|m f|h f x)\b$", lambda m: "(" + m.group(0).upper().replace(" ", "/") + ")", text)
+    return text[:1].upper() + text[1:]
+
+
+def axafr(source: Source, session: requests.Session) -> list[RawJob]:
+    """AXA France : les pages de liste du plan de site portent les offres, ville et intitulé dans l'adresse."""
+    host = source.slug
+    lists = [u for u in _sitemap_urls(session, host) if "/emplois/" in u and u.startswith(f"https://{host}/")]
+    if not lists:
+        raise ValueError("plan de site AXA inattendu")
+    jobs: dict[str, RawJob] = {}
+    for url in lists[:250]:
+        page = _patient(session.get, url, headers={"Accept": "text/html"}).text
+        for path, city, slug, job_id in re.findall(r'href="(/emploi/([a-z0-9-]+)/([a-z0-9-]+)/\d+/(\d+))"', page):
+            full = f"https://{host}{path}"
+            if full not in jobs:
+                jobs[full] = RawJob(title=_title_from_slug(slug), locations=[city.replace("-", " ")], url=full)
+    return list(jobs.values())
+
+
+def danone(source: Source, session: requests.Session) -> list[RawJob]:
+    """Danone : offres du plan de site (intitulé dans l'adresse) ; ville et pays lus dans la fiche."""
+    host = source.slug
+    jobs: dict[str, RawJob] = {}
+    for url in _sitemap_urls(session, host):
+        match = re.match(rf"https://{re.escape(host)}/[a-z]{{2}}-[a-z]+/jobs/(.+)-(\d+)-([a-z]{{2}}-[a-z]{{2}})\.html$", url)
+        if not match:
+            continue
+        slug, job_id, locale = match.groups()
+        if job_id in jobs and not locale.startswith("en"):
+            continue
+
+        def details(job: RawJob, url=url) -> None:
+            page = _patient(session.get, url, headers={"Accept": "text/html"}).text
+            found = re.search(r'country="([^"]*)"[^>]*?city="([^"]*)"', page)
+            if found:
+                job.locations = [f"{html.unescape(found.group(2))}, {html.unescape(found.group(1))}"]
+
+        jobs[job_id] = RawJob(title=_title_from_slug(slug), locations=[], url=url, details=details)
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
@@ -879,4 +930,5 @@ CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "eightfold": eightfold,
               "richemont": richemont,
               "phenom": phenom,
-              "digitalrecruiters": digitalrecruiters}
+              "digitalrecruiters": digitalrecruiters,
+              "axafr": axafr, "danone": danone}
