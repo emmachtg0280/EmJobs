@@ -1143,10 +1143,11 @@ domaine = "axa.fr"
 
 [[source]]
 nom = "Decathlon"
-ats = "lien"
-slug = "https://joinus.decathlon.fr/"
+ats = "digitalrecruiters"
+slug = "joinus.decathlon.fr"
 secteur = "Grands groupes"
 domaine = "decathlon.fr"
+metiers = ["Data", "Product Management", "Design & UX Research"]
 
 [[source]]
 nom = "Unilever"
