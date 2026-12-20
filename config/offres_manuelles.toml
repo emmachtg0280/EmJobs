@@ -1,0 +1,25 @@
+# Offres vérifiées à la main pour les sites qui bloquent les robots (ex. Richemont).
+# Chaque offre passe ensuite par les mêmes critères que les autres (métier, contrat, ville).
+# "source" = le nom exact de l'entreprise dans sources.toml (ats = "manuel").
+# Pour retirer une offre périmée : supprimez son bloc [[offre]].
+
+[[offre]]
+source = "Richemont"
+titre = "Stage Product Owner Transformation digitale (H/F)"
+lieu = "Paris"
+url = "https://careers.richemont.com/en/jobs/jr134694/product-owner-transformation-digitale-hf-stage/"
+verifie = "2026-12-21"
+
+[[offre]]
+source = "Richemont"
+titre = "Stage UI/UX Digital Designer (H/F), janvier 2027"
+lieu = "Paris"
+url = "https://careers.richemont.com/en/jobs/jr135453/stage-janvier-2027-uiux-digital-designerda-hf/"
+verifie = "2026-12-21"
+
+[[offre]]
+source = "Richemont"
+titre = "Stage Digital Social Media Intern (F/M), janvier 2027"
+lieu = "Paris"
+url = "https://careers.richemont.com/en/jobs/jr136054/internship-january-2027-digitalsocial-media-intern-fm/"
+verifie = "2026-12-21"
