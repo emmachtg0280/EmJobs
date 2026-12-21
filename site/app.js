@@ -140,25 +140,23 @@ function safeLink(value) {
   catch { return null; }
 }
 // ── Contacts : personnes de l’équipe qui recrute (pas les RH) ─────────────────
-// Mots de l’intitulé sans les mots de contrat, de date ou de langue, plus le domaine du poste.
-const TEAM_NOISE = new Set(("stage stages stagiaire intern interns internship junior graduate grad new vie alternance apprenti apprentice "
-  + "alternant alternante hf fh mfd mf fm and the for des les pour aux une dans avec sur six months mois emea program programme scheme "
-  + "summer winter spring fall ete hiver temps plein full time part janvier fevrier mars avril mai juin juillet aout septembre octobre "
-  + "novembre decembre january february march april june july august october december").split(" "));
-const TEAM_FAMILY = {"Product Management": ["product"], "Data": ["data"], "Design & UX Research": ["design", "ux"],
-  "Growth & Strategy": ["growth", "strategy"]};
-function teamTerms(job) {
-  const words = normalize(job.title).split(" ").filter(w => w.length > 2 && !TEAM_NOISE.has(w) && !/^\d+$/.test(w));
-  const terms = [...new Set(words)].slice(0, 4);
-  for (const extra of TEAM_FAMILY[job.family] || (/product/i.test(job.family) ? ["product"] : [])) if (!terms.includes(extra)) terms.push(extra);
-  return terms;
+// Intitulés de poste à viser selon la famille de l’offre (jamais de noms : on cherche des fonctions).
+const CONTACT_ROLES = {
+  "Product Management": ["Head of Product", "Group Product Manager", "Senior Product Manager", "VP Product", "Chief Product Officer"],
+  "Product Marketing & Chef de produit": ["Head of Product Marketing", "Product Marketing Manager", "Head of Marketing"],
+  "Data": ["Head of Data", "Data Product Manager", "Analytics Lead", "Chief Data Officer", "Head of Analytics"],
+  "Design & UX Research": ["Head of Design", "Design Lead", "Lead Product Designer", "Head of UX Research"],
+  "Growth & Strategy": ["Head of Growth", "Head of Strategy", "Chief of Staff", "Head of Operations", "Strategy Lead"],
+  "Tech accessible": ["Technical Program Manager", "Head of Engineering", "Engineering Manager", "Head of Product"],
+};
+const CONTACT_DEFAULT = ["Head of Product", "Product Lead", "Product Manager"];
+function contactRoles(job) {
+  return CONTACT_ROLES[job.family] || CONTACT_DEFAULT;
 }
 function teamSearch(job) {
   const company = String(job.company).replace(/["()]/g, " ").trim();
-  const terms = teamTerms(job);
-  const team = terms.length ? " (" + terms.join(" OR ") + ")" : "";
-  return '"' + company + '"' + team
-    + " (manager OR head OR lead OR director OR responsable OR directeur OR directrice OR chef)"
+  const roles = contactRoles(job).map(role => '"' + role + '"').join(" OR ");
+  return '"' + company + '" (' + roles + ")"
     + ' NOT recruiter NOT recruiting NOT "talent acquisition" NOT recrutement NOT "human resources" NOT RH';
 }
 
@@ -295,8 +293,9 @@ function fillCard(entry, today) {
   }
   card.querySelector(".kind").dataset.kind = kindLabel;
   // LinkedIn : simple recherche de personnes ouverte dans l’onglet de l’utilisateur (rien n’est collecté).
-  card.querySelector(".card-people").href = "https://www.linkedin.com/search/results/people/?keywords=" +
-    encodeURIComponent(teamSearch(j));
+  const people = card.querySelector(".card-people");
+  people.href = "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(teamSearch(j));
+  people.title = "Chercher sur LinkedIn, dans l’équipe qui recrute (pas les RH) : " + contactRoles(j).join(", ");
   Object.assign(card.dataset, {company: j.company, role: title, family: j.family});
   card.querySelector(".ai-badge").hidden = j.ai !== true;
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);
