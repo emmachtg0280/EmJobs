@@ -58,3 +58,4 @@
 .apply-offer{margin:0 0 18px;color:#4a4158;overflow-wrap:anywhere}
 .apply-actions{display:flex;flex-wrap:wrap;gap:10px}
 .apply-actions a{display:inline-flex;align-items:center;text-decoration:none}
+.apply-who{width:100%;margin:0 0 14px;padding:10px 12px;border:1px solid #d9d3e3;border-radius:10px;font-size:14px;box-sizing:border-box}
