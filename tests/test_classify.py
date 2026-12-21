@@ -55,6 +55,8 @@ def test_early_career_product_roles_are_kept(title, kind, family):
     "Data Quality Specialist - Swedish, AGI Data Services",
     "Go To Market Associate, Dutch Speaking",
     "Account Manager Intern",
+    "Partnerships Intern",
+    "Business Development & Strategic Partnerships Intern",
     "Business Analyst Graduate",
     "CDD – Business Analyst – Division Horlogerie",
     "Software Engineer Intern",

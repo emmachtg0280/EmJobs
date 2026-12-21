@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = ROOT / "config"
 ATS = {"greenhouse", "lever", "ashby", "smartrecruiters", "workday", "oracle", "successfactors",
-       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lvmh", "talentbrew", "amazonjobs", "googlecareers", "eightfold", "richemont", "phenom", "digitalrecruiters", "axafr", "danone", "manuel", "getro", "lien"}
+       "teamtailor", "workable", "recruitee", "socgen", "bpce", "talentsoft", "avature", "cagroup", "lvmh", "talentbrew", "amazonjobs", "googlecareers", "eightfold", "richemont", "phenom", "digitalrecruiters", "axafr", "danone", "manuel", "getro", "indexventures", "lien"}
 _HOST = r"[a-z0-9-]+(?:\.[a-z0-9-]+)+"
 _SLUG = {
     # "lien": a career site listed on the Entreprises tab but not collected (slug = its https address).
@@ -23,6 +23,7 @@ _SLUG = {
     "danone": _HOST,
     "manuel": _HOST,
     "getro": _HOST + r"/\d+",
+    "indexventures": _HOST,
     "phenom": _HOST + r"/[a-z]+/[a-z]{2}",
     "talentbrew": r"[a-z0-9-]+(?:\.[a-z0-9-]+)+/[a-z]{2}",
     "eightfold": r"[a-z0-9-]+(?:\.[a-z0-9-]+)+/[a-z0-9-]+(?:\.[a-z0-9-]+)+",
