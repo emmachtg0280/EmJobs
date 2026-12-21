@@ -91,7 +91,7 @@ expressions = ["data product owner", "data product owners", "data product manage
                "data generalist", "data associate", "data specialist", "data insights", "data insight",
                "data intern", "data internship", "stage data", "stagiaire data", "data operations",
                "chef de projet data", "cheffe de projet data",
-               "business data", "data business", "business analyst", "business analysts", "analyste business"]
+               "business data", "data business"]
 
 [[metier]]
 nom = "Product Management"
