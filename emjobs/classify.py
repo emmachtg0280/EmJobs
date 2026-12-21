@@ -45,11 +45,21 @@ _YEARS = re.compile(
 )
 
 
+def _year_values(description: str) -> list[int]:
+    values = [int(match.group(1)) for match in _YEARS.finditer(normalize(description))]
+    return [value for value in values if value <= 15]
+
+
 def minimum_years(description: str) -> int | None:
     """Smallest explicit experience requirement in the description (None if absent)."""
-    values = [int(match.group(1)) for match in _YEARS.finditer(normalize(description))]
-    values = [value for value in values if value <= 15]
+    values = _year_values(description)
     return min(values) if values else None
+
+
+def maximum_years(description: str) -> int | None:
+    """Largest explicit experience requirement: one « 5+ years » is enough to rule out a junior role."""
+    values = _year_values(description)
+    return max(values) if values else None
 
 
 @dataclass(frozen=True)
@@ -89,7 +99,7 @@ def classify(title: str, locations: list[str], *, employment: str = "", descript
         # Employer contract fields are trusted only for internships and VIE.
         kind = next((name for name, expressions in criteria.kinds
                      if name in {"Stage", "VIE"} and contains(employment, expressions)), "")
-    years = minimum_years(description)
+    years = maximum_years(description)
     if not kind and (years is not None and years <= criteria.junior_max_years
                      or years is None and contains(description, criteria.junior_hints)):
         kind = "Junior"

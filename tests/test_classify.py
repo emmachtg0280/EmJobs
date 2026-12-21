@@ -1,6 +1,6 @@
 import pytest
 
-from emjobs.classify import classify, minimum_years
+from emjobs.classify import classify, maximum_years, minimum_years
 
 PARIS, LONDON = ["Paris, France"], ["London, United Kingdom"]
 
@@ -29,6 +29,8 @@ PARIS, LONDON = ["Paris, France"], ["London, United Kingdom"]
     ("Tech Product Owner Data Insights - Junior", "Junior", "Data"),
     ("Stage Chef de projet digital (H/F)", "Stage", "Product Management"),
     # Ingénieurs et « business data » : acceptés.
+    ("Go To Market Intern", "Stage", "Product Marketing & Chef de produit"),
+    ("Developer Advocate Intern", "Stage", "Tech accessible"),
     ("Technical Program Manager Intern", "Stage", "Tech accessible"),
     ("Forward Deployed Engineer Intern", "Stage", "Tech accessible"),
     ("Stage Business Data Analyst (H/F)", "Stage", "Data"),
@@ -49,6 +51,10 @@ def test_early_career_product_roles_are_kept(title, kind, family):
     "Account Executive Product - Fraud & Risk",
     "Legal Intern - Product & Compliance",
     "Product Engineer Intern",
+    "Growth Client Partner, Scaled Ads (MM - French Market)",
+    "Data Quality Specialist - Swedish, AGI Data Services",
+    "Go To Market Associate, Dutch Speaking",
+    "Account Manager Intern",
     "Software Engineer Intern",
     "Data Engineer Intern",
     "Machine Learning Engineer Intern (x/f/m)",
@@ -101,3 +107,11 @@ def test_minimum_years():
     assert minimum_years("at least 3+ years of relevant product experience") == 3
     assert minimum_years("2-4 ans d'expérience") == 2
     assert minimum_years("founded 10 years ago") is None
+
+
+def test_one_senior_requirement_rules_out_a_junior_role():
+    # « 2 years » for one skill and « 5+ years » as product manager: not a junior role.
+    description = "2 years of experience with APIs. 5+ years of product management experience."
+    assert classify("Product Manager", PARIS, description=description) is None
+    assert maximum_years(description) == 5
+    assert classify("Product Manager", PARIS, description="1-2 years of experience").kind == "Junior"
