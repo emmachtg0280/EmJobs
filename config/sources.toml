@@ -1722,3 +1722,52 @@ ats = "smartrecruiters"
 slug = "devoteam"
 secteur = "Studios & conseil produit"
 domaine = "devoteam.com"
+
+[[source]]
+nom = "MUBI"
+ats = "ashby"
+slug = "mubi"
+secteur = "Grand public"
+domaine = "mubi.com"
+
+[[source]]
+nom = "Sifflet"
+ats = "ashby"
+slug = "sifflet"
+secteur = "Logiciels & outils"
+domaine = "siffletdata.com"
+
+[[source]]
+nom = "BeReal"
+ats = "ashby"
+slug = "bereal"
+secteur = "Réseaux sociaux"
+domaine = "bereal.com"
+
+[[source]]
+nom = "YOOBIC"
+ats = "teamtailor"
+slug = "yoobic"
+secteur = "Logiciels & outils"
+domaine = "yoobic.com"
+
+[[source]]
+nom = "Vestiaire Collective"
+ats = "lever"
+slug = "vestiairecollective"
+secteur = "Grand public"
+domaine = "vestiairecollective.com"
+
+[[source]]
+nom = "Yubo"
+ats = "ashby"
+slug = "yubo"
+secteur = "Réseaux sociaux"
+domaine = "yubo.live"
+
+[[source]]
+nom = "Pelico"
+ats = "ashby"
+slug = "pelico"
+secteur = "Logiciels & outils"
+domaine = "pelico.ai"
