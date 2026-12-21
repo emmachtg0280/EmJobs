@@ -183,6 +183,7 @@ metiers = ["product security", "product engineer", "product engineering", "produ
            "python developer", "net developer", "developer experience engineer", "developpeur", "developpeuse", "ingenieur logiciel", "ingenieur data", "site reliability",
            "devops", "sre", "swe", "firmware", "hardware", "embedded",
            "engineering manager", "manager forward deployed", "support engineer",
+           "business analyst", "business analysts", "analyste business",
            "client partner", "account manager", "account director", "key account", "customer success", "customer success manager",
            "sales development", "business development representative", "bdr", "sdr", "data quality specialist",
            "dutch", "german speaking", "swedish", "catalan", "italian speaking", "spanish speaking", "nordic", "dach",
