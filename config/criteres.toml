@@ -136,7 +136,8 @@ expressions = ["growth", "growth hacker", "growth marketing", "strategy operatio
                "business operations", "strategy analyst", "strategy intern",
                "strategy associate", "strategic projects", "chief of staff", "venture builder",
                "deployment strategist", "implementation strategist", "founder associate",
-               "founders associate", "founder s associate"]
+               "founders associate", "founder s associate",
+               "go to market", "gtm", "partnerships", "strategic partnerships", "revenue operations", "revops"]
 
 [[metier]]
 nom = "Tech accessible"
@@ -149,7 +150,8 @@ expressions = ["technical program manager intern", "technical program manager in
                "associate program manager", "technical project manager intern", "forward deployed engineer intern",
                "forward deployed intern", "forward deployed strategist", "analytics engineer intern",
                "analytics engineer graduate", "technology consulting", "technical consultant",
-               "digital transformation", "transformation digitale"]
+               "digital transformation", "transformation digitale",
+               "developer relations", "developer advocate", "devrel"]
 
 # Tous les autres postes « produit » (analyste produit, spécialiste produit,
 # stage produit…), placés en dernier pour ne pas masquer les métiers ci-dessus.
@@ -177,9 +179,15 @@ metiers = ["product security", "product engineer", "product engineering", "produ
            "software engineer", "software engineers", "software engineering", "software developer", "data engineer",
            "data engineers", "data engineering", "machine learning engineer", "ml engineer", "ai engineer",
            "research engineer", "backend", "back end", "frontend", "front end", "full stack", "fullstack",
-           "developer", "developpeur", "developpeuse", "ingenieur logiciel", "ingenieur data", "site reliability",
+           "web developer", "mobile developer", "game developer", "application developer", "java developer",
+           "python developer", "net developer", "developer experience engineer", "developpeur", "developpeuse", "ingenieur logiciel", "ingenieur data", "site reliability",
            "devops", "sre", "swe", "firmware", "hardware", "embedded",
-           "engineering manager", "manager forward deployed", "support engineer", "solutions engineer", "solution engineer", "sales engineer",
+           "engineering manager", "manager forward deployed", "support engineer",
+           "client partner", "account manager", "account director", "key account", "customer success", "customer success manager",
+           "sales development", "business development representative", "bdr", "sdr", "data quality specialist",
+           "dutch", "german speaking", "swedish", "catalan", "italian speaking", "spanish speaking", "nordic", "dach",
+           "polish", "portuguese speaking", "danish", "norwegian", "finnish", "arabic", "turkish",
+           "solutions engineer", "solution engineer", "sales engineer",
            "customer engineer", "field engineer", "implementation engineer",
            "legal", "juriste", "manufacturing", "quality assurance", "sales",
            "production", "supply chain", "category manager", "controls", "fixed income",
