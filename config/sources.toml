@@ -1638,3 +1638,59 @@ ats = "lien"
 slug = "https://bolt.eu/en/careers/"
 secteur = "Grand public"
 domaine = "bolt.eu"
+
+[[source]]
+nom = "eBay"
+ats = "phenom"
+slug = "jobs.ebayinc.com/us/en"
+secteur = "Grand public"
+domaine = "ebay.com"
+
+[[source]]
+nom = "Cisco"
+ats = "phenom"
+slug = "careers.cisco.com/global/en"
+secteur = "Logiciels & outils"
+domaine = "cisco.com"
+
+[[source]]
+nom = "Booking.com"
+ats = "lien"
+slug = "https://careers.booking.com/"
+secteur = "Grand public"
+domaine = "booking.com"
+
+[[source]]
+nom = "Criteo"
+ats = "lien"
+slug = "https://careers.criteo.com/"
+secteur = "Logiciels & outils"
+domaine = "criteo.com"
+
+[[source]]
+nom = "SAP"
+ats = "lien"
+slug = "https://jobs.sap.com/"
+secteur = "Logiciels & outils"
+domaine = "sap.com"
+
+[[source]]
+nom = "ServiceNow"
+ats = "lien"
+slug = "https://careers.servicenow.com/"
+secteur = "Logiciels & outils"
+domaine = "servicenow.com"
+
+[[source]]
+nom = "OVHcloud"
+ats = "lien"
+slug = "https://careers.ovhcloud.com/"
+secteur = "Logiciels & outils"
+domaine = "ovhcloud.com"
+
+[[source]]
+nom = "Apple"
+ats = "lien"
+slug = "https://jobs.apple.com/"
+secteur = "Logiciels & outils"
+domaine = "apple.com"
