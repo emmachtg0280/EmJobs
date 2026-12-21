@@ -452,4 +452,12 @@
     renderTable(); setTab("detail");
   }
   init();
+  // Utilisé par la pop-up « Tu as postulé ? » de la page des offres.
+  globalThis.emjobsTracker = {
+    hasUrl: url => rows.some(row => row.url === url),
+    add(values) {
+      if (rows.length >= MAX_ROWS) return false;
+      rows.unshift(blankRow(values)); changed(true); return true;
+    },
+  };
 })();
