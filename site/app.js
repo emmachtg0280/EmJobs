@@ -139,6 +139,29 @@ function safeLink(value) {
   try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : null; }
   catch { return null; }
 }
+// ── Contacts : personnes de l’équipe qui recrute (pas les RH) ─────────────────
+// Mots de l’intitulé sans les mots de contrat, de date ou de langue, plus le domaine du poste.
+const TEAM_NOISE = new Set(("stage stages stagiaire intern interns internship junior graduate grad new vie alternance apprenti apprentice "
+  + "alternant alternante hf fh mfd mf fm and the for des les pour aux une dans avec sur six months mois emea program programme scheme "
+  + "summer winter spring fall ete hiver temps plein full time part janvier fevrier mars avril mai juin juillet aout septembre octobre "
+  + "novembre decembre january february march april june july august october december").split(" "));
+const TEAM_FAMILY = {"Product Management": ["product"], "Data": ["data"], "Design & UX Research": ["design", "ux"],
+  "Growth & Strategy": ["growth", "strategy"]};
+function teamTerms(job) {
+  const words = normalize(job.title).split(" ").filter(w => w.length > 2 && !TEAM_NOISE.has(w) && !/^\d+$/.test(w));
+  const terms = [...new Set(words)].slice(0, 4);
+  for (const extra of TEAM_FAMILY[job.family] || (/product/i.test(job.family) ? ["product"] : [])) if (!terms.includes(extra)) terms.push(extra);
+  return terms;
+}
+function teamSearch(job) {
+  const company = String(job.company).replace(/["()]/g, " ").trim();
+  const terms = teamTerms(job);
+  const team = terms.length ? " (" + terms.join(" OR ") + ")" : "";
+  return '"' + company + '"' + team
+    + " (manager OR head OR lead OR director OR responsable OR directeur OR directrice OR chef)"
+    + ' NOT recruiter NOT recruiting NOT "talent acquisition" NOT recrutement NOT "human resources" NOT RH';
+}
+
 function parisToday() {
   return new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
 }
@@ -273,7 +296,8 @@ function fillCard(entry, today) {
   card.querySelector(".kind").dataset.kind = kindLabel;
   // LinkedIn : simple recherche de personnes ouverte dans l’onglet de l’utilisateur (rien n’est collecté).
   card.querySelector(".card-people").href = "https://www.linkedin.com/search/results/people/?keywords=" +
-    encodeURIComponent('"' + j.company + '" (recruiter OR "talent acquisition" OR recrutement)');
+    encodeURIComponent(teamSearch(j));
+  Object.assign(card.dataset, {company: j.company, role: title, family: j.family});
   card.querySelector(".ai-badge").hidden = j.ai !== true;
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);
   date.textContent = relative.text || j.date_label; date.title = j.date_label;
@@ -448,3 +472,72 @@ load();
 setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 window.addEventListener("pageshow", event => { if (event.persisted) load(); });
+
+// ── « Tu as postulé ? » : quand tu reviens d’une offre, on te demande si tu as postulé ─────────
+// Rien ne quitte ton navigateur : la visite est gardée ici, et la ligne va dans ton tracker (aussi local).
+const PENDING_KEY = "emjobs.pending.v1";
+function readPending() {
+  try {
+    const data = JSON.parse(localStorage.getItem(PENDING_KEY) || "null");
+    return data && typeof data === "object" && Date.now() - data.ts < 3 * 86400000 ? data : null;
+  } catch { return null; }
+}
+function writePending(data) {
+  try { data ? localStorage.setItem(PENDING_KEY, JSON.stringify(data)) : localStorage.removeItem(PENDING_KEY); } catch { /* stockage indisponible */ }
+}
+document.addEventListener("click", event => {
+  const anchor = event.target.closest(".card-link, .card-variants a");
+  const card = anchor && anchor.closest(".card");
+  const url = anchor && safeLink(anchor.href);
+  if (!card || !url || !card.dataset.company) return;
+  const role = anchor.matches(".card-link") ? card.dataset.role : card.dataset.role + " – " + anchor.textContent;
+  writePending({url, role: role.slice(0, 200), company: card.dataset.company, family: card.dataset.family || "", ts: Date.now(), left: false});
+});
+function trackFor(family) {
+  if (/product/i.test(family)) return "Product";
+  if (/data/i.test(family)) return "Data";
+  if (/design/i.test(family)) return "Design";
+  if (/growth/i.test(family)) return "Growth";
+  if (/strateg/i.test(family)) return "Strategy";
+  return "";
+}
+function askApplied() {
+  const pending = readPending();
+  if (!pending || !pending.left || document.querySelector("dialog.apply-dialog")) return;
+  const tracker = window.emjobsTracker;
+  if (tracker && tracker.hasUrl(pending.url)) { writePending(null); return; }
+  const dialog = document.createElement("dialog"); dialog.className = "apply-dialog";
+  dialog.setAttribute("aria-labelledby", "apply-title");
+  const heading = document.createElement("h2"); heading.id = "apply-title"; heading.textContent = "Tu as postulé ?";
+  const text = document.createElement("p"); text.className = "apply-offer";
+  const strong = document.createElement("strong"); strong.textContent = pending.company;
+  text.append(strong, " · " + pending.role);
+  const row = document.createElement("div"); row.className = "apply-actions";
+  const yes = document.createElement("button"); yes.type = "button"; yes.className = "primary-action"; yes.textContent = "Oui, j’ai postulé";
+  const no = document.createElement("button"); no.type = "button"; no.className = "secondary-action"; no.textContent = "Pas encore";
+  row.append(yes, no); dialog.append(heading, text, row);
+  const finish = () => { writePending(null); dialog.close(); dialog.remove(); };
+  no.addEventListener("click", finish);
+  dialog.addEventListener("cancel", event => { event.preventDefault(); finish(); });
+  yes.addEventListener("click", () => {
+    const today = parisToday();
+    const added = tracker && tracker.add({company: pending.company, role: pending.role, source: "Em Jobs", track: trackFor(pending.family),
+      applied: today, stage: "Applied", url: pending.url});
+    writePending(null);
+    row.replaceChildren();
+    heading.textContent = added ? "Ajouté à ton tracker ✓" : "Je n’ai pas pu l’ajouter";
+    text.textContent = added ? "Statut : postulé le " + today.split("-").reverse().join("/") + "." : "Ouvre l’onglet Tracker et ajoute la ligne à la main.";
+    const link = document.createElement("a"); link.className = "secondary-action"; link.href = "#tracker"; link.textContent = "Voir le tracker";
+    const close = document.createElement("button"); close.type = "button"; close.className = "secondary-action"; close.textContent = "Fermer";
+    link.addEventListener("click", () => { dialog.close(); dialog.remove(); });
+    close.addEventListener("click", () => { dialog.close(); dialog.remove(); });
+    row.append(link, close);
+  });
+  document.body.append(dialog); dialog.showModal(); yes.focus();
+}
+document.addEventListener("visibilitychange", () => {
+  const pending = readPending();
+  if (document.hidden) { if (pending && !pending.left) writePending({...pending, left: true}); }
+  else askApplied();
+});
+window.addEventListener("pageshow", () => setTimeout(askApplied, 400));
