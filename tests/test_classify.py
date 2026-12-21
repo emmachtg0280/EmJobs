@@ -34,6 +34,7 @@ PARIS, LONDON = ["Paris, France"], ["London, United Kingdom"]
     ("Technical Program Manager Intern", "Stage", "Tech accessible"),
     ("Forward Deployed Engineer Intern", "Stage", "Tech accessible"),
     ("Stage Business Data Analyst (H/F)", "Stage", "Data"),
+    ("Product Business Analyst Intern", "Stage", "Produit (autres)"),
     ("Product Analytics Intern", "Stage", "Product Ops & Analytics"),
     ("Digital Product Designer Intern", "Stage", "Design & UX Research"),
 ])
@@ -55,7 +56,6 @@ def test_early_career_product_roles_are_kept(title, kind, family):
     "Go To Market Associate, Dutch Speaking",
     "Account Manager Intern",
     "Business Analyst Graduate",
-    "Product Business Analyst Intern",
     "CDD – Business Analyst – Division Horlogerie",
     "Software Engineer Intern",
     "Data Engineer Intern",
