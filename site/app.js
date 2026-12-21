@@ -501,6 +501,10 @@ function trackFor(family) {
   if (/strateg/i.test(family)) return "Strategy";
   return "";
 }
+const FAMILY_DOMAIN = {"Product Management": "Product", "Data": "Data", "Design & UX Research": "Design & UX", "Growth & Strategy": "Growth & Strategy"};
+function domainFor(pending) {
+  return FAMILY_DOMAIN[pending.family] || pending.family || "";
+}
 function askApplied() {
   const pending = readPending();
   if (!pending || !pending.left || document.querySelector("dialog.apply-dialog")) return;
@@ -508,32 +512,55 @@ function askApplied() {
   if (tracker && tracker.hasUrl(pending.url)) { writePending(null); return; }
   const dialog = document.createElement("dialog"); dialog.className = "apply-dialog";
   dialog.setAttribute("aria-labelledby", "apply-title");
-  const heading = document.createElement("h2"); heading.id = "apply-title"; heading.textContent = "Tu as postulé ?";
+  const heading = document.createElement("h2"); heading.id = "apply-title"; heading.textContent = "Tu as fait quoi sur cette offre ?";
   const text = document.createElement("p"); text.className = "apply-offer";
   const strong = document.createElement("strong"); strong.textContent = pending.company;
   text.append(strong, " · " + pending.role);
+  const who = document.createElement("input"); who.type = "text"; who.className = "apply-who"; who.maxLength = 200; who.hidden = true;
+  who.placeholder = "Qui as-tu contacté ? (nom, poste : facultatif)"; who.setAttribute("aria-label", "Personne contactée");
   const row = document.createElement("div"); row.className = "apply-actions";
-  const yes = document.createElement("button"); yes.type = "button"; yes.className = "primary-action"; yes.textContent = "Oui, j’ai postulé";
-  const no = document.createElement("button"); no.type = "button"; no.className = "secondary-action"; no.textContent = "Pas encore";
-  row.append(yes, no); dialog.append(heading, text, row);
-  const finish = () => { writePending(null); dialog.close(); dialog.remove(); };
+  const button = (label, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; return b; };
+  const cold = button("J’ai postulé (cold)", "primary-action"), warm = button("J’ai contacté quelqu’un (warm)", "secondary-action"), no = button("Pas encore", "secondary-action");
+  row.append(cold, warm, no); dialog.append(heading, text, who, row);
+  const close = () => { dialog.close(); dialog.remove(); };
+  const finish = () => { writePending(null); close(); };
   no.addEventListener("click", finish);
   dialog.addEventListener("cancel", event => { event.preventDefault(); finish(); });
-  yes.addEventListener("click", () => {
-    const today = parisToday();
-    const added = tracker && tracker.add({company: pending.company, role: pending.role, source: "Em Jobs", track: trackFor(pending.family),
-      applied: today, stage: "Applied", url: pending.url});
-    writePending(null);
-    row.replaceChildren();
-    heading.textContent = added ? "Ajouté à ton tracker ✓" : "Je n’ai pas pu l’ajouter";
-    text.textContent = added ? "Statut : postulé le " + today.split("-").reverse().join("/") + "." : "Ouvre l’onglet Tracker et ajoute la ligne à la main.";
+  const record = lead => {
+    const today = parisToday(), contact = who.value.trim();
+    return !!(tracker && tracker.add({company: pending.company, role: pending.role, lead, source: "Em Jobs", track: trackFor(pending.family),
+      domain: domainFor(pending), applied: today, stage: lead === "Cold" ? "Applied" : "", url: pending.url,
+      notes: lead === "Warm" && contact ? "Contact : " + contact : ""}));
+  };
+  const done = (lead, added) => {
+    row.replaceChildren(); who.hidden = true;
+    heading.textContent = added ? "Ajouté au tracker ✓ (" + lead + ")" : "Je n’ai pas pu l’ajouter";
+    text.textContent = added ? "Tu peux ajouter l’autre canal pour la même offre : le suivi garde les deux lignes séparées." : "Ouvre l’onglet Tracker et ajoute la ligne à la main.";
+    const other = lead === "Cold" ? "Warm" : "Cold";
+    if (added) {
+      const again = button(other === "Warm" ? "Ajouter aussi un contact (warm)" : "Ajouter aussi ma candidature (cold)", "secondary-action");
+      again.addEventListener("click", () => {
+        if (other === "Cold") { done(other, record(other)); return; }
+        row.replaceChildren(); who.hidden = false; who.focus(); heading.textContent = "Qui as-tu contacté ?";
+        const save = button("Ajouter (warm)", "primary-action"); save.addEventListener("click", () => done("Warm", record("Warm")));
+        row.append(save);
+      });
+      row.append(again);
+    }
     const link = document.createElement("a"); link.className = "secondary-action"; link.href = "#tracker"; link.textContent = "Voir le tracker";
-    const close = document.createElement("button"); close.type = "button"; close.className = "secondary-action"; close.textContent = "Fermer";
-    link.addEventListener("click", () => { dialog.close(); dialog.remove(); });
-    close.addEventListener("click", () => { dialog.close(); dialog.remove(); });
-    row.append(link, close);
+    link.addEventListener("click", () => { writePending(null); close(); });
+    const end = button("Fermer", "secondary-action"); end.addEventListener("click", finish);
+    row.append(link, end); writePending(null);
+  };
+  cold.addEventListener("click", () => done("Cold", record("Cold")));
+  warm.addEventListener("click", () => {
+    who.hidden = false; who.focus(); row.replaceChildren();
+    const save = button("Ajouter (warm)", "primary-action"), back = button("Retour", "secondary-action");
+    save.addEventListener("click", () => done("Warm", record("Warm")));
+    back.addEventListener("click", () => { who.hidden = true; row.replaceChildren(cold, warm, no); });
+    row.append(save, back);
   });
-  document.body.append(dialog); dialog.showModal(); yes.focus();
+  document.body.append(dialog); dialog.showModal(); cold.focus();
 }
 document.addEventListener("visibilitychange", () => {
   const pending = readPending();
