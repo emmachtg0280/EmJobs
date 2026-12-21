@@ -137,7 +137,7 @@ expressions = ["growth", "growth hacker", "growth marketing", "strategy operatio
                "strategy associate", "strategic projects", "chief of staff", "venture builder",
                "deployment strategist", "implementation strategist", "founder associate",
                "founders associate", "founder s associate",
-               "go to market", "gtm", "partnerships", "strategic partnerships", "revenue operations", "revops"]
+               "go to market", "gtm", "revenue operations", "revops"]
 
 [[metier]]
 nom = "Tech accessible"

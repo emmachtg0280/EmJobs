@@ -981,6 +981,45 @@ def getro(source: Source, session: requests.Session) -> list[RawJob]:
     return list(jobs.values())
 
 
+# Jobboard d'Index Ventures : la page appelle sa propre recherche (/startup-jobs-search), sans clé, avec un
+# filtre « entry level » fourni par le site. On lit Paris, Londres et Dublin, quelques pages, en espaçant les appels,
+# et on écarte les entreprises de moins de 51 salariés (taille inconnue : on garde).
+_IV_PLACES = ("Paris, France", "London", "Dublin, Ireland")
+_IV_PAGES = 5
+_IV_MIN_EMPLOYEES = 51
+
+
+def indexventures(source: Source, session: requests.Session) -> list[RawJob]:
+    host = source.slug
+    jobs: dict[str, RawJob] = {}
+    for place in _IV_PLACES:
+        for page in range(1, _IV_PAGES + 1):
+            response = _patient(session.get, f"https://{host}/startup-jobs-search",
+                                params={"entry_level": 1, "page": page, "locations": place},
+                                headers={"Accept": "application/json"})
+            hits = ((response.json() or {}).get("hits") or {}).get("hits")
+            if not isinstance(hits, list):
+                raise ValueError("réponse Index Ventures inattendue")
+            for hit in hits:
+                item = hit.get("_source") or {}
+                path, company = str(item.get("url_filter") or ""), str(item.get("job_company_title_filter") or "")
+                size = item.get("job_company_num_employees_filter")
+                if not (path.startswith("/startup-jobs/") and company and item.get("title")):
+                    continue
+                if isinstance(size, int) and size < _IV_MIN_EMPLOYEES:
+                    continue
+                jobs.setdefault(path, RawJob(
+                    title=plain_text(item["title"]),
+                    locations=[str(g) for g in item.get("job_geolocations_display_name_filter") or []],
+                    url=f"https://{host}{path}", published=iso_day(str(item.get("last_published_at_filter") or "")[:10]),
+                    company=company))
+            if len(hits) < 10:
+                break
+            time.sleep(2)
+        time.sleep(2)
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
@@ -991,4 +1030,4 @@ CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "richemont": richemont,
               "phenom": phenom,
               "digitalrecruiters": digitalrecruiters,
-              "axafr": axafr, "danone": danone, "manuel": manuel, "getro": getro}
+              "axafr": axafr, "danone": danone, "manuel": manuel, "getro": getro, "indexventures": indexventures}
