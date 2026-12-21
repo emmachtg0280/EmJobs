@@ -27,6 +27,12 @@ ville = "Dublin"
 pays = "Irlande"
 expressions = ["dublin"]
 
+# ── Ancienneté ───────────────────────────────────────────────────────────────
+# Une offre publiée il y a plus de ce nombre de jours est écartée (le plus souvent déjà pourvue).
+# Les offres sans date publiée par l'employeur ne sont pas concernées. 0 = pas de limite.
+[anciennete]
+jours_max = 60
+
 # ── Types de contrat ─────────────────────────────────────────────────────────
 # Cherchés dans l'intitulé, puis dans le type de contrat donné par l'employeur.
 # L'ordre compte : le premier type trouvé l'emporte.

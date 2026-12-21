@@ -142,6 +142,8 @@ class Criteria:
     excluded_contracts: tuple[str, ...]
     kind_weights: dict[str, int] = field(default_factory=lambda: {
         "Stage": 30, "Graduate": 28, "VIE": 28, "Junior": 24})
+    # Ancienneté maximale d'une offre, en jours, d'après sa date de publication réelle (0 = pas de limite).
+    max_age_days: int = 0
 
 
 def _text_list(value, where: str) -> tuple[str, ...]:
@@ -219,6 +221,7 @@ def load_criteria() -> Criteria:
             seniority=_text_list(exclusions["seniorite"], "exclusions.seniorite"),
             excluded_roles=_text_list(exclusions["metiers"], "exclusions.metiers"),
             excluded_contracts=_text_list(exclusions["contrats"], "exclusions.contrats"),
+            max_age_days=int(data.get("anciennete", {}).get("jours_max", 0)),
         )
     except (KeyError, TypeError) as error:
         raise ConfigError(f"config/criteres.toml : section ou champ manquant ({error})") from None

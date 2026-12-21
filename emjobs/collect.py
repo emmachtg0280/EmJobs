@@ -98,6 +98,8 @@ def offers_from(source: Source, jobs: list[RawJob], *, criteria: Criteria, today
         if source.families and match.family not in source.families:
             continue  # grand groupe non tech : seulement les métiers listés dans « metiers »
         published = job.published or first_seen.get(job.url, "") or today.isoformat()
+        if criteria.max_age_days and job.published and (_age(job.published, today) or 0) > criteria.max_age_days:
+            continue  # publiée il y a trop longtemps : le plus souvent déjà pourvue
         offers.append(Offer(
             title=" ".join(job.title.split()), company=job.company or source.name, sector=source.sector,
             kind=match.kind, family=match.family, cities=match.cities,
@@ -160,7 +162,9 @@ def collect(previous: list[dict] | None = None, *, sources: tuple[Source, ...] |
             retained = [_offer_from_record(row, source) for row in previous
                         if (row.get("source") or row.get("company")) == source.name]
             # Previous offers still go through today's criteria (a criterion may have changed).
-            retained = [offer for offer in retained if offer and title_candidate(offer.title, criteria)]
+            retained = [offer for offer in retained if offer and title_candidate(offer.title, criteria)
+                        and not (criteria.max_age_days and not offer.published_inferred
+                                 and (_age(offer.published, today) or 0) > criteria.max_age_days)]
             offers.extend(retained)
             checks[source.name] = {"status": "retained" if retained else "error", "count": len(retained), "error": error}
             log.warning("%s indisponible (%s) : %s offre(s) précédente(s) conservée(s)", source.name, error, len(retained))
