@@ -159,6 +159,56 @@
     }
     return "\ufeff" + lines.join("\r\n") + "\r\n";
   }
+  // ── Export Excel (.xlsx) : vraies dates, vrais nombres, filtres et en-tête figé, sans bibliothèque ──
+  const CRC_TABLE = (() => { const table = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; } return table; })();
+  const crc32 = bytes => { let crc = 0xFFFFFFFF; for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xFF] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0; };
+  function zipStore(files) {
+    const encoder = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    const u16 = value => [value & 255, (value >>> 8) & 255], u32 = value => [value & 255, (value >>> 8) & 255, (value >>> 16) & 255, (value >>> 24) & 255];
+    for (const file of files) {
+      const name = encoder.encode(file.name), data = encoder.encode(file.text), crc = crc32(data);
+      const head = [0x50, 0x4B, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)];
+      parts.push(Uint8Array.from(head), name, data);
+      central.push(Uint8Array.from([0x50, 0x4B, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc),
+        ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), name);
+      offset += head.length + name.length + data.length;
+    }
+    const size = central.reduce((sum, part) => sum + part.length, 0);
+    const end = Uint8Array.from([0x50, 0x4B, 5, 6, ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(size), ...u32(offset), ...u16(0)]);
+    const all = [...parts, ...central, end], out = new Uint8Array(all.reduce((sum, part) => sum + part.length, 0));
+    let position = 0; for (const part of all) { out.set(part, position); position += part.length; }
+    return out;
+  }
+  const xmlText = value => String(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const columnName = index => String.fromCharCode(65 + index);
+  function toXLSX(rows, today) {
+    const header = COLUMNS.map((column, i) => `<c r="${columnName(i)}1" s="1" t="inlineStr"><is><t>${xmlText(column.label)}</t></is></c>`).join("");
+    const body = rows.map((row, r) => {
+      const extra = derived(row, today);
+      const cells = COLUMNS.map((column, i) => {
+        const ref = columnName(i) + (r + 2), value = column.type === "calc" ? extra[column.key] : row[column.key];
+        if (value === null || value === undefined || value === "") return "";
+        if (column.type === "date") { const day = parseDay(value); return day === null ? "" : `<c r="${ref}" s="2"><v>${day + 25569}</v></c>`; }
+        if (column.type === "number" || column.type === "calc") return Number.isFinite(Number(value)) ? `<c r="${ref}"><v>${Number(value)}</v></c>` : "";
+        return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlText(value)}</t></is></c>`;
+      }).join("");
+      return `<row r="${r + 2}">${cells}</row>`;
+    }).join("");
+    const last = columnName(COLUMNS.length - 1) + (rows.length + 1);
+    const widths = COLUMNS.map((column, i) => `<col min="${i + 1}" max="${i + 1}" width="${column.type === "text" || column.type === "url" ? 28 : 16}" customWidth="1"/>`).join("");
+    const ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    return zipStore([
+      {name: "[Content_Types].xml", text: head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+      {name: "_rels/.rels", text: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+      {name: "xl/workbook.xml", text: head + `<workbook ${ns} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Tracker" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+      {name: "xl/_rels/workbook.xml.rels", text: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+      {name: "xl/styles.xml", text: head + `<styleSheet ${ns}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`},
+      {name: "xl/worksheets/sheet1.xml", text: head + `<worksheet ${ns}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths}</cols><sheetData><row r="1">${header}</row>${body}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`},
+    ]);
+  }
+
   function toIsoDate(text) {
     const value = clean(text, 40);
     const french = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(value);
@@ -188,7 +238,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = {COLUMNS, OPTIONS, parseDay, derived, summarize, mainUnit, toCSV, rowsFromCSV, blankRow, parseCSV, detectDelimiter};
+    module.exports = {toXLSX, COLUMNS, OPTIONS, parseDay, derived, summarize, mainUnit, toCSV, rowsFromCSV, blankRow, parseCSV, detectDelimiter};
     return;
   }
 
@@ -430,6 +480,10 @@
       if (!rows.length) { say("Rien à exporter pour l’instant."); return; }
       download("em-jobs-tracker-" + isoDay() + ".csv", toCSV(rows, todayDay()), "text/csv;charset=utf-8");
     });
+    byId("tracker-export-xlsx").addEventListener("click", () => {
+      if (!rows.length) { say("Rien à exporter pour l’instant."); return; }
+      download("em-jobs-tracker-" + isoDay() + ".xlsx", toXLSX(rows, todayDay()), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    });
     byId("tracker-import").addEventListener("change", async event => { await importFile(event.target.files[0]); event.target.value = ""; });
     byId("tracker-search").addEventListener("input", event => { query = event.target.value; renderTable(); });
     byId("tracker-unit").addEventListener("change", event => { unit = event.target.value; renderSummary(); });
@@ -454,7 +508,7 @@
   init();
   // Utilisé par la pop-up « Tu as postulé ? » de la page des offres.
   globalThis.emjobsTracker = {
-    hasUrl: url => rows.some(row => row.url === url),
+    hasUrl: (url, lead) => rows.some(row => row.url === url && (!lead || row.lead === lead)),
     add(values) {
       if (rows.length >= MAX_ROWS) return false;
       rows.unshift(blankRow(values)); changed(true); return true;
