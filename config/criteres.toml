@@ -139,16 +139,17 @@ expressions = ["growth", "growth hacker", "growth marketing", "strategy operatio
                "founders associate", "founder s associate"]
 
 [[metier]]
-nom = "Engineering"
-poids = 20
-# Ingénieurs logiciel, data et IA. Les postes « product engineer » et « product security » restent exclus plus bas.
-expressions = ["software engineer", "software engineers", "software engineering", "software developer",
-               "data engineer", "data engineers", "data engineering", "analytics engineer",
-               "machine learning engineer", "ml engineer", "ai engineer", "research engineer",
-               "forward deployed engineer", "backend", "back end", "frontend", "front end",
-               "full stack", "fullstack", "developer", "developpeur", "developpeuse",
-               "ingenieur logiciel", "ingenieur data", "ingenieur", "ingenieure", "site reliability",
-               "devops", "sre", "swe", "engineer", "engineers"]
+nom = "Tech accessible"
+poids = 22
+# Postes dans la tech ouverts à d'autres profils que les ingénieurs : programmes, déploiement chez les clients,
+# analytique. Les ingénieurs logiciel, data et ML restent exclus plus bas.
+expressions = ["technical program manager intern", "technical program manager internship", "technical program manager graduate",
+               "technical program manager new grad", "program manager intern", "program manager internship",
+               "program management intern", "program manager graduate", "program manager new grad",
+               "associate program manager", "technical project manager intern", "forward deployed engineer intern",
+               "forward deployed intern", "forward deployed strategist", "analytics engineer intern",
+               "analytics engineer graduate", "technology consulting", "technical consultant",
+               "digital transformation", "transformation digitale"]
 
 # Tous les autres postes « produit » (analyste produit, spécialiste produit,
 # stage produit…), placés en dernier pour ne pas masquer les métiers ci-dessus.
@@ -173,7 +174,12 @@ metiers = ["product security", "product engineer", "product engineering", "produ
            "product compliance", "account executive", "produits financiers", "produits structures",
            "financial products", "structured products", "produits frais", "produits laitiers",
            "solutions architect", "solution architect", "translator",
-           "engineering manager", "support engineer", "solutions engineer", "solution engineer", "sales engineer",
+           "software engineer", "software engineers", "software engineering", "software developer", "data engineer",
+           "data engineers", "data engineering", "machine learning engineer", "ml engineer", "ai engineer",
+           "research engineer", "backend", "back end", "frontend", "front end", "full stack", "fullstack",
+           "developer", "developpeur", "developpeuse", "ingenieur logiciel", "ingenieur data", "site reliability",
+           "devops", "sre", "swe", "firmware", "hardware", "embedded",
+           "engineering manager", "manager forward deployed", "support engineer", "solutions engineer", "solution engineer", "sales engineer",
            "customer engineer", "field engineer", "implementation engineer",
            "legal", "juriste", "manufacturing", "quality assurance", "sales",
            "production", "supply chain", "category manager", "controls", "fixed income",
