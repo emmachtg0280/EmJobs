@@ -90,7 +90,8 @@ expressions = ["data product owner", "data product owners", "data product manage
                "bi analyst", "insights analyst", "data scientist", "data scientists", "data science",
                "data generalist", "data associate", "data specialist", "data insights", "data insight",
                "data intern", "data internship", "stage data", "stagiaire data", "data operations",
-               "chef de projet data", "cheffe de projet data"]
+               "chef de projet data", "cheffe de projet data",
+               "business data", "data business", "business analyst", "business analysts", "analyste business"]
 
 [[metier]]
 nom = "Product Management"
@@ -137,6 +138,18 @@ expressions = ["growth", "growth hacker", "growth marketing", "strategy operatio
                "deployment strategist", "implementation strategist", "founder associate",
                "founders associate", "founder s associate"]
 
+[[metier]]
+nom = "Engineering"
+poids = 20
+# Ingénieurs logiciel, data et IA. Les postes « product engineer » et « product security » restent exclus plus bas.
+expressions = ["software engineer", "software engineers", "software engineering", "software developer",
+               "data engineer", "data engineers", "data engineering", "analytics engineer",
+               "machine learning engineer", "ml engineer", "ai engineer", "research engineer",
+               "forward deployed engineer", "backend", "back end", "frontend", "front end",
+               "full stack", "fullstack", "developer", "developpeur", "developpeuse",
+               "ingenieur logiciel", "ingenieur data", "ingenieur", "ingenieure", "site reliability",
+               "devops", "sre", "swe", "engineer", "engineers"]
+
 # Tous les autres postes « produit » (analyste produit, spécialiste produit,
 # stage produit…), placés en dernier pour ne pas masquer les métiers ci-dessus.
 [[metier]]
@@ -159,14 +172,15 @@ metiers = ["product security", "product engineer", "product engineering", "produ
            "product control", "product controller", "product test", "product information",
            "product compliance", "account executive", "produits financiers", "produits structures",
            "financial products", "structured products", "produits frais", "produits laitiers",
-           "solutions architect", "solution architect", "software engineer", "translator",
-           "legal", "juriste", "manufacturing", "quality assurance", "sales", "engineer",
-           "engineers", "engineering", "developer", "developpeur", "developpeuse", "machine learning",
+           "solutions architect", "solution architect", "translator",
+           "engineering manager", "support engineer", "solutions engineer", "solution engineer", "sales engineer",
+           "customer engineer", "field engineer", "implementation engineer",
+           "legal", "juriste", "manufacturing", "quality assurance", "sales",
            "production", "supply chain", "category manager", "controls", "fixed income",
            "middle office", "back office", "kyc", "talent acquisition", "recruiter", "recruitment",
            "recrutement", "charge de recrutement",
            # Faux amis de la famille Data.
-           "do not apply", "data entry", "saisie de donnees", "data center", "data centre", "datacenter", "data engineer",
+           "do not apply", "data entry", "saisie de donnees", "data center", "data centre", "datacenter",
            # Métiers de la finance qui parlent de « produits » financiers.
            "conformite", "compliance", "actuaire", "actuarial", "actuariat", "risques de credit",
            "credit risk", "risk", "risque", "risques", "etf", "equities", "gestion actions",
