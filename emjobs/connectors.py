@@ -938,6 +938,49 @@ def manuel(source: Source, session: requests.Session) -> list[RawJob]:
     return jobs
 
 
+# Jobboards de fonds de capital-risque bâtis sur Getro (Insight Partners…) : la page appelle une API
+# publique, sans clé. slug = "hôte/identifiant du réseau", ex. jobs.insightpartners.com/246.
+# Une offre = une entreprise du portefeuille ; on écarte les très petites structures (head_count Getro
+# 1 = 1-10 et 2 = 11-50 salariés) pour ne garder que des postes assez structurés.
+_GETRO_PLACES = ("Paris, France", "London, UK", "Dublin, Ireland")
+_GETRO_MIN_HEAD_COUNT = 3
+_GETRO_PAGES = 30
+
+
+def getro(source: Source, session: requests.Session) -> list[RawJob]:
+    host, network = source.slug.split("/")
+    jobs: dict[str, RawJob] = {}
+    for place in _GETRO_PLACES:
+        for page in range(_GETRO_PAGES):
+            response = _patient(session.post, f"https://api.getro.com/api/v2/collections/{network}/search/jobs",
+                                json={"hitsPerPage": 20, "page": page, "query": "",
+                                      "filters": {"searchable_locations": [place]}},
+                                headers={"Content-Type": "application/json", "Accept": "application/json"})
+            results = (response.json() or {}).get("results")
+            if not isinstance(results, dict) or not isinstance(results.get("jobs"), list):
+                raise ValueError("réponse Getro inattendue")
+            hits = results["jobs"]
+            for hit in hits:
+                company = hit.get("organization") or {}
+                try:
+                    size = int(company.get("head_count") or 0)
+                except (TypeError, ValueError):
+                    size = 0
+                job_id, slug, org = str(hit.get("id") or ""), str(hit.get("slug") or ""), str(company.get("slug") or "")
+                if not (job_id and slug and org and company.get("name")) or size < _GETRO_MIN_HEAD_COUNT:
+                    continue
+                jobs.setdefault(job_id, RawJob(
+                    title=plain_text(hit.get("title") or ""),
+                    locations=[str(item) for item in hit.get("locations") or []],
+                    url=f"https://{host}/companies/{org}/jobs/{slug}",
+                    published=iso_day((hit.get("created_at") or 0) * 1000), company=str(company["name"])))
+            if len(hits) < 20:
+                break
+            time.sleep(2)  # on espace les appels : une petite pause entre deux pages
+        time.sleep(2)
+    return list(jobs.values())
+
+
 CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "smartrecruiters": smartrecruiters, "workday": workday, "oracle": oracle,
               "successfactors": successfactors, "teamtailor": teamtailor, "workable": workable,
@@ -948,4 +991,4 @@ CONNECTORS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,
               "richemont": richemont,
               "phenom": phenom,
               "digitalrecruiters": digitalrecruiters,
-              "axafr": axafr, "danone": danone, "manuel": manuel}
+              "axafr": axafr, "danone": danone, "manuel": manuel, "getro": getro}

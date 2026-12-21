@@ -1771,3 +1771,10 @@ ats = "ashby"
 slug = "pelico"
 secteur = "Logiciels & outils"
 domaine = "pelico.ai"
+
+[[source]]
+nom = "Insight Partners (portefeuille)"
+ats = "getro"
+slug = "jobs.insightpartners.com/246"
+secteur = "Logiciels & outils"
+domaine = "jobs.insightpartners.com"
