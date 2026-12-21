@@ -55,6 +55,7 @@ def test_early_career_product_roles_are_kept(title, kind, family):
     "Go To Market Associate, Dutch Speaking",
     "Account Manager Intern",
     "Business Analyst Graduate",
+    "Product Business Analyst Intern",
     "CDD – Business Analyst – Division Horlogerie",
     "Software Engineer Intern",
     "Data Engineer Intern",
