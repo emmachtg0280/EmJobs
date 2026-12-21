@@ -1358,3 +1358,283 @@ ats = "ashby"
 slug = "supabase"
 secteur = "Logiciels & outils"
 domaine = "supabase.com"
+
+[[source]]
+nom = "Plaid"
+ats = "ashby"
+slug = "plaid"
+secteur = "Fintech"
+domaine = "plaid.com"
+
+[[source]]
+nom = "Pleo"
+ats = "ashby"
+slug = "pleo"
+secteur = "Fintech"
+domaine = "pleo.io"
+
+[[source]]
+nom = "Mollie"
+ats = "ashby"
+slug = "mollie"
+secteur = "Fintech"
+domaine = "mollie.com"
+
+[[source]]
+nom = "Adyen"
+ats = "greenhouse"
+slug = "adyen"
+secteur = "Fintech"
+domaine = "adyen.com"
+
+[[source]]
+nom = "Ebury"
+ats = "greenhouse"
+slug = "ebury"
+secteur = "Fintech"
+domaine = "ebury.com"
+
+[[source]]
+nom = "TrueLayer"
+ats = "ashby"
+slug = "truelayer"
+secteur = "Fintech"
+domaine = "truelayer.com"
+
+[[source]]
+nom = "Affirm"
+ats = "greenhouse"
+slug = "affirm"
+secteur = "Fintech"
+domaine = "affirm.com"
+
+[[source]]
+nom = "Block"
+ats = "greenhouse"
+slug = "block"
+secteur = "Fintech"
+domaine = "block.xyz"
+
+[[source]]
+nom = "Twilio"
+ats = "greenhouse"
+slug = "twilio"
+secteur = "Logiciels & outils"
+domaine = "twilio.com"
+
+[[source]]
+nom = "Toast"
+ats = "greenhouse"
+slug = "toast"
+secteur = "Logiciels & outils"
+domaine = "toasttab.com"
+
+[[source]]
+nom = "GitLab"
+ats = "greenhouse"
+slug = "gitlab"
+secteur = "Logiciels & outils"
+domaine = "gitlab.com"
+
+[[source]]
+nom = "Grafana Labs"
+ats = "greenhouse"
+slug = "grafanalabs"
+secteur = "Logiciels & outils"
+domaine = "grafana.com"
+
+[[source]]
+nom = "Fivetran"
+ats = "greenhouse"
+slug = "fivetran"
+secteur = "Logiciels & outils"
+domaine = "fivetran.com"
+
+[[source]]
+nom = "Airtable"
+ats = "greenhouse"
+slug = "airtable"
+secteur = "Logiciels & outils"
+domaine = "airtable.com"
+
+[[source]]
+nom = "Benchling"
+ats = "ashby"
+slug = "benchling"
+secteur = "Logiciels & outils"
+domaine = "benchling.com"
+
+[[source]]
+nom = "Veeva"
+ats = "lever"
+slug = "veeva"
+secteur = "Logiciels & outils"
+domaine = "veeva.com"
+
+[[source]]
+nom = "Wolt"
+ats = "greenhouse"
+slug = "wolt"
+secteur = "Grand public"
+domaine = "wolt.com"
+
+[[source]]
+nom = "Celonis"
+ats = "greenhouse"
+slug = "celonis"
+secteur = "Logiciels & outils"
+domaine = "celonis.com"
+
+[[source]]
+nom = "Helsing"
+ats = "greenhouse"
+slug = "helsing"
+secteur = "IA"
+domaine = "helsing.ai"
+
+[[source]]
+nom = "Snyk"
+ats = "ashby"
+slug = "snyk"
+secteur = "Logiciels & outils"
+domaine = "snyk.io"
+
+[[source]]
+nom = "Tines"
+ats = "greenhouse"
+slug = "tines"
+secteur = "Logiciels & outils"
+domaine = "tines.com"
+
+[[source]]
+nom = "Workhuman"
+ats = "ashby"
+slug = "workhuman"
+secteur = "Logiciels & outils"
+domaine = "workhuman.com"
+
+[[source]]
+nom = "Wayflyer"
+ats = "ashby"
+slug = "wayflyer"
+secteur = "Fintech"
+domaine = "wayflyer.com"
+
+[[source]]
+nom = "Lemonade"
+ats = "ashby"
+slug = "lemonade"
+secteur = "Fintech"
+domaine = "lemonade.com"
+
+[[source]]
+nom = "Dropbox"
+ats = "greenhouse"
+slug = "dropbox"
+secteur = "Logiciels & outils"
+domaine = "dropbox.com"
+
+[[source]]
+nom = "Epic Games"
+ats = "greenhouse"
+slug = "epicgames"
+secteur = "Grand public"
+domaine = "epicgames.com"
+
+[[source]]
+nom = "Riot Games"
+ats = "greenhouse"
+slug = "riotgames"
+secteur = "Grand public"
+domaine = "riotgames.com"
+
+[[source]]
+nom = "Veepee"
+ats = "lever"
+slug = "veepee"
+secteur = "Grand public"
+domaine = "veepee.com"
+
+[[source]]
+nom = "Agicap"
+ats = "lever"
+slug = "agicap"
+secteur = "Fintech"
+domaine = "agicap.com"
+
+[[source]]
+nom = "Robinhood"
+ats = "greenhouse"
+slug = "robinhood"
+secteur = "Fintech"
+domaine = "robinhood.com"
+
+[[source]]
+nom = "Miro"
+ats = "ashby"
+slug = "miro"
+secteur = "Logiciels & outils"
+domaine = "miro.com"
+
+[[source]]
+nom = "GetYourGuide"
+ats = "ashby"
+slug = "getyourguide"
+secteur = "Grand public"
+domaine = "getyourguide.com"
+
+[[source]]
+nom = "Revolut"
+ats = "lien"
+slug = "https://www.revolut.com/careers/"
+secteur = "Fintech"
+domaine = "revolut.com"
+
+[[source]]
+nom = "Checkout.com"
+ats = "lien"
+slug = "https://www.checkout.com/careers"
+secteur = "Fintech"
+domaine = "checkout.com"
+
+[[source]]
+nom = "Uber"
+ats = "lien"
+slug = "https://www.uber.com/global/en/careers/"
+secteur = "Grand public"
+domaine = "uber.com"
+
+[[source]]
+nom = "Atlassian"
+ats = "lien"
+slug = "https://www.atlassian.com/company/careers"
+secteur = "Logiciels & outils"
+domaine = "atlassian.com"
+
+[[source]]
+nom = "Mistral AI"
+ats = "lien"
+slug = "https://mistral.ai/careers/"
+secteur = "IA"
+domaine = "mistral.ai"
+
+[[source]]
+nom = "Vinted"
+ats = "lien"
+slug = "https://careers.vinted.com/"
+secteur = "Grand public"
+domaine = "vinted.com"
+
+[[source]]
+nom = "Zalando"
+ats = "lien"
+slug = "https://www.zalando.com/jobs"
+secteur = "Grand public"
+domaine = "zalando.com"
+
+[[source]]
+nom = "Bolt"
+ats = "lien"
+slug = "https://bolt.eu/en/careers/"
+secteur = "Grand public"
+domaine = "bolt.eu"
