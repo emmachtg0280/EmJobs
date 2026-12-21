@@ -1274,3 +1274,87 @@ slug = "careers.danone.com"
 secteur = "Grands groupes"
 domaine = "danone.com"
 metiers = ["Data", "Product Management", "Design & UX Research"]
+
+[[source]]
+nom = "Okta"
+ats = "greenhouse"
+slug = "okta"
+secteur = "Logiciels & outils"
+domaine = "okta.com"
+
+[[source]]
+nom = "Squarespace"
+ats = "greenhouse"
+slug = "squarespace"
+secteur = "Logiciels & outils"
+domaine = "squarespace.com"
+
+[[source]]
+nom = "Asana"
+ats = "greenhouse"
+slug = "asana"
+secteur = "Logiciels & outils"
+domaine = "asana.com"
+
+[[source]]
+nom = "Contentful"
+ats = "greenhouse"
+slug = "contentful"
+secteur = "Logiciels & outils"
+domaine = "contentful.com"
+
+[[source]]
+nom = "Mixpanel"
+ats = "greenhouse"
+slug = "mixpanel"
+secteur = "Logiciels & outils"
+domaine = "mixpanel.com"
+
+[[source]]
+nom = "Samsara"
+ats = "greenhouse"
+slug = "samsara"
+secteur = "Logiciels & outils"
+domaine = "samsara.com"
+
+[[source]]
+nom = "GoCardless"
+ats = "greenhouse"
+slug = "gocardless"
+secteur = "Fintech"
+domaine = "gocardless.com"
+
+[[source]]
+nom = "Fastly"
+ats = "greenhouse"
+slug = "fastly"
+secteur = "Logiciels & outils"
+domaine = "fastly.com"
+
+[[source]]
+nom = "Elastic"
+ats = "greenhouse"
+slug = "elastic"
+secteur = "Logiciels & outils"
+domaine = "elastic.co"
+
+[[source]]
+nom = "Amplitude"
+ats = "ashby"
+slug = "amplitude"
+secteur = "Logiciels & outils"
+domaine = "amplitude.com"
+
+[[source]]
+nom = "Gorgias"
+ats = "ashby"
+slug = "gorgias"
+secteur = "Logiciels & outils"
+domaine = "gorgias.com"
+
+[[source]]
+nom = "Supabase"
+ats = "ashby"
+slug = "supabase"
+secteur = "Logiciels & outils"
+domaine = "supabase.com"
