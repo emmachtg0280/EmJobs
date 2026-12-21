@@ -1694,3 +1694,31 @@ ats = "lien"
 slug = "https://jobs.apple.com/"
 secteur = "Logiciels & outils"
 domaine = "apple.com"
+
+[[source]]
+nom = "Zable"
+ats = "ashby"
+slug = "zable"
+secteur = "Fintech"
+domaine = "zable.com"
+
+[[source]]
+nom = "Odin"
+ats = "ashby"
+slug = "odin"
+secteur = "Grand public"
+domaine = "odin.com"
+
+[[source]]
+nom = "Ohme"
+ats = "greenhouse"
+slug = "ohme"
+secteur = "Grand public"
+domaine = "ohmeonline.com"
+
+[[source]]
+nom = "Devoteam"
+ats = "smartrecruiters"
+slug = "devoteam"
+secteur = "Studios & conseil produit"
+domaine = "devoteam.com"
