@@ -22,7 +22,7 @@ def test_tracker_files_are_published_and_versioned(tmp_path, monkeypatch):
     out = tmp_path / "site"
     site.build(out, offers=[an_offer()], checks={})
     index = (out / "index.html").read_text(encoding="utf-8")
-    for name in ("tracker.js", "tracker.css", "sync.js"):
+    for name in ("tracker.js", "tracker.css", "sync.js", "outreach.js"):
         assert (out / name).is_file()
         assert f"{name}?v=" in index
     assert 'id="tracker-view"' in index and 'href="#tracker"' in index
@@ -49,4 +49,24 @@ def test_sync_only_talks_to_the_private_database():
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node n'est pas installé")
 def test_tracker_calculations():
     result = subprocess.run(["node", str(ROOT / "tests" / "tracker_logic.js")], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_outreach_never_touches_the_network_or_ships_a_profile():
+    source = (ROOT / "site" / "outreach.js").read_text(encoding="utf-8")
+    for forbidden in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "innerHTML", "eval(", "document.write", "https://"):
+        assert forbidden not in source
+    for personal in ("FrenchFounders", "Berkeley", "Nudge", "RateIt", "Solomam"):
+        assert personal not in source  # le profil reste dans le navigateur, jamais dans le dépôt public
+
+
+def test_skills_come_from_a_closed_list():
+    from emjobs.skills import skills_in
+    assert skills_in("Product Intern", "You know SQL, Figma and A/B testing. Apply now!") == ("SQL", "A/B testing", "Figma")
+    assert skills_in("Stage", "Rapide et capable") == ()
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node n'est pas installé")
+def test_outreach_messages():
+    result = subprocess.run(["node", str(ROOT / "tests" / "outreach_logic.js")], capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
