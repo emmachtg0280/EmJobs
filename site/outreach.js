@@ -195,12 +195,14 @@
     if (!Object.keys(profile).length) settings.open = true;
 
     const people = offer.contactUrl ? el("a", {class: "secondary-action", href: offer.contactUrl, target: "_blank", rel: "noopener noreferrer", referrerpolicy: "no-referrer", text: "Contacts ↗"}) : null;
+    const google = offer.googleUrl ? el("a", {class: "secondary-action", href: offer.googleUrl, target: "_blank", rel: "noopener noreferrer", referrerpolicy: "no-referrer", text: "Profils de l’équipe via Google ↗"}) : null;
+    const tip = offer.teamKeyword ? el("p", {class: "outreach-facts", text: "Sur la page LinkedIn de l’entreprise, tape « " + offer.teamKeyword + " » dans la recherche d’employés."}) : null;
     dialog.append(el("h2", {id: "outreach-title", text: "Préparer un message"}),
       el("p", {class: "apply-offer"}, el("strong", {text: offer.company}), " · " + offer.role),
       el("p", {class: "outreach-advice"}, el("strong", {text: "À cibler : " + advice.target}), ", puis " + advice.then + ". " + advice.reason),
       ...(facts ? [el("p", {class: "outreach-facts", text: facts})] : []),
-      settings, tabs, langs, to, why, area, count,
-      el("div", {class: "apply-actions"}, copy, sent, ...(people ? [people] : []), follow, close), status);
+      ...(tip ? [tip] : []), settings, tabs, langs, to, why, area, count,
+      el("div", {class: "apply-actions"}, copy, sent, ...(people ? [people] : []), ...(google ? [google] : []), follow, close), status);
     document.body.append(dialog);
     press(tabs, approach); press(langs, lang);
     if (draft.text) { area.value = draft.text; counter(); } else generate();
