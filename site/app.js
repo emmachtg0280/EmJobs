@@ -297,7 +297,7 @@ function fillCard(entry, today) {
   const people = card.querySelector(".card-people");
   people.href = "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(teamSearch(j)) + "&origin=GLOBAL_SEARCH_HEADER";
   people.title = "Chercher sur LinkedIn, dans l’équipe qui recrute (pas les RH) : " + contactRoles(j).slice(0, 3).join(", ");
-  Object.assign(card.dataset, {company: j.company, role: title, family: j.family});
+  Object.assign(card.dataset, {company: j.company, role: title, family: j.family, city: (j.cities || []).join(" / ")});
   card.querySelector(".ai-badge").hidden = j.ai !== true;
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);
   date.textContent = relative.text || j.date_label; date.title = j.date_label;
@@ -380,6 +380,14 @@ function applyQuery(ids) {
   }
 }
 let loading = false;
+// Remplit la ville des lignes du tracker qui ont un lien d’offre connu (ne touche pas aux villes déjà saisies).
+function fillTrackerCities(list, tries = 0) {
+  const tracker = window.emjobsTracker;
+  if (!tracker || !tracker.fillCities) { if (tries < 20) setTimeout(() => fillTrackerCities(list, tries + 1), 300); return; }
+  const byUrl = {};
+  for (const job of list) if (job.url && (job.cities || []).length) byUrl[job.url] = job.cities.join(" / ");
+  tracker.fillCities(byUrl);
+}
 async function load() {
   if (loading) return;
   loading = true;
@@ -389,6 +397,7 @@ async function load() {
     const data = await response.json();
     if (!Array.isArray(data.offers)) throw new Error("schema");
     offers = data.offers;
+    fillTrackerCities(offers);
     const family = $("family").value, start = $("start").value, place = $("place").value, sector = $("sector").value;
     options("family", [...new Set(offers.map(j=>j.family).filter(Boolean))].sort().map(v=>[v,v]));
     options("sector", [...new Set(offers.map(j=>j.sector).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr")).map(v=>[v,v]));
@@ -491,7 +500,7 @@ document.addEventListener("click", event => {
   const url = anchor && safeLink(anchor.href);
   if (!card || !url || !card.dataset.company) return;
   const role = anchor.matches(".card-link") ? card.dataset.role : card.dataset.role + " – " + anchor.textContent;
-  writePending({url, role: role.slice(0, 200), company: card.dataset.company, family: card.dataset.family || "", ts: Date.now(), left: false});
+  writePending({url, role: role.slice(0, 200), company: card.dataset.company, family: card.dataset.family || "", city: card.dataset.city || "", ts: Date.now(), left: false});
 });
 function trackFor(family) {
   if (/product/i.test(family)) return "Product";
@@ -528,9 +537,9 @@ function askApplied() {
   dialog.addEventListener("cancel", event => { event.preventDefault(); finish(); });
   const record = lead => {
     const today = parisToday(), contact = who.value.trim();
-    return !!(tracker && tracker.add({company: pending.company, role: pending.role, lead, source: "Em Jobs", track: trackFor(pending.family),
+    return !!(tracker && tracker.add({company: pending.company, role: pending.role, city: pending.city || "", lead, source: "Em Jobs", track: trackFor(pending.family),
       domain: domainFor(pending), applied: today, stage: lead === "Cold" ? "Applied" : "", url: pending.url,
-      notes: lead === "Warm" && contact ? "Contact : " + contact : ""}));
+      contact: lead === "Warm" ? contact : ""}));
   };
   const done = (lead, added) => {
     row.replaceChildren(); who.hidden = true;

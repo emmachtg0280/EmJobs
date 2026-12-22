@@ -105,4 +105,10 @@ assert.equal(afterDelete.push.length, 0);
 const again = mergeRows(merged.rows, merged.deleted, theirs.concat([{id: "b", data: {company: "B", u: 300}}, {id: "c", data: {company: "C", u: 0}}, {id: "x", data: {deleted: true, u: 400}}]));
 assert.equal(again.push.length, 0);
 
+// City and Contact columns round-trip through CSV
+assert.ok(t.COLUMNS.some(c => c.key === "city") && t.COLUMNS.some(c => c.key === "contact"));
+const withPlace = t.rowsFromCSV("Company;Role;City;Contact\r\nStripe;Product Intern;Londres;Responsable produit\r\n");
+assert.equal(withPlace[0].city, "Londres");
+assert.equal(withPlace[0].contact, "Responsable produit");
+
 console.log("tracker logic: ok");
