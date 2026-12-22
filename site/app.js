@@ -153,11 +153,12 @@ const CONTACT_DEFAULT = ["Head of Product", "Product Lead", "Product Manager"];
 function contactRoles(job) {
   return CONTACT_ROLES[job.family] || CONTACT_DEFAULT;
 }
+// Recherche courte : LinkedIn n’affiche rien quand la requête est longue ou pleine de « NOT ». Trois fonctions
+// au plus, entre guillemets, et le nom de l’entreprise sans ponctuation. Les RH ne sont pas visés par les fonctions choisies.
 function teamSearch(job) {
-  const company = String(job.company).replace(/["()]/g, " ").trim();
-  const roles = contactRoles(job).map(role => '"' + role + '"').join(" OR ");
-  return '"' + company + '" (' + roles + ")"
-    + ' NOT recruiter NOT recruiting NOT "talent acquisition" NOT recrutement NOT "human resources" NOT RH';
+  const company = String(job.company).replace(/["()&,]/g, " ").replace(/\s+(inc|ltd|llc|plc|gmbh|sas|sa|sarl)\.?$/i, "").replace(/\s+/g, " ").trim();
+  const roles = contactRoles(job).slice(0, 3).map(role => '"' + role + '"').join(" OR ");
+  return '"' + company + '" (' + roles + ")";
 }
 
 function parisToday() {
@@ -294,8 +295,8 @@ function fillCard(entry, today) {
   card.querySelector(".kind").dataset.kind = kindLabel;
   // LinkedIn : simple recherche de personnes ouverte dans l’onglet de l’utilisateur (rien n’est collecté).
   const people = card.querySelector(".card-people");
-  people.href = "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(teamSearch(j));
-  people.title = "Chercher sur LinkedIn, dans l’équipe qui recrute (pas les RH) : " + contactRoles(j).join(", ");
+  people.href = "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(teamSearch(j)) + "&origin=GLOBAL_SEARCH_HEADER";
+  people.title = "Chercher sur LinkedIn, dans l’équipe qui recrute (pas les RH) : " + contactRoles(j).slice(0, 3).join(", ");
   Object.assign(card.dataset, {company: j.company, role: title, family: j.family});
   card.querySelector(".ai-badge").hidden = j.ai !== true;
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);
