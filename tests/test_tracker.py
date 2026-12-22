@@ -22,7 +22,7 @@ def test_tracker_files_are_published_and_versioned(tmp_path, monkeypatch):
     out = tmp_path / "site"
     site.build(out, offers=[an_offer()], checks={})
     index = (out / "index.html").read_text(encoding="utf-8")
-    for name in ("tracker.js", "tracker.css", "sync.js", "outreach.js"):
+    for name in ("tracker.js", "tracker.css", "sync.js", "outreach.js", "contacts.js"):
         assert (out / name).is_file()
         assert f"{name}?v=" in index
     assert 'id="tracker-view"' in index and 'href="#tracker"' in index
@@ -69,4 +69,17 @@ def test_skills_come_from_a_closed_list():
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node n'est pas installé")
 def test_outreach_messages():
     result = subprocess.run(["node", str(ROOT / "tests" / "outreach_logic.js")], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_contacts_panel_reads_nothing_and_never_uses_google():
+    source = (ROOT / "site" / "contacts.js").read_text(encoding="utf-8")
+    for forbidden in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "innerHTML", "eval(", "document.write", "google."):
+        assert forbidden not in source
+    assert "google.com/search" not in (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node n'est pas installé")
+def test_contacts_logic():
+    result = subprocess.run(["node", str(ROOT / "tests" / "contacts_logic.js")], capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr

@@ -574,11 +574,12 @@
       const id = this.find(offer)?.id, row = rows.find(item => item.id === id);
       if (row && (offer.rowId || row.lead !== "Cold")) {
         row.outreach = validValue(COLUMNS.find(column => column.key === "outreach"), value); row.u = Date.now();
+        if (offer.contactName && !row.contact) row.contact = offer.contactName;
         changed(true); return true;
       }
       if (offer.rowId) return false;
       return this.add({company: offer.company, role: offer.role, city: offer.city || "", lead: "Warm", source: "Em Jobs",
-        url: offer.url, track: offer.track, domain: offer.domain, outreach: value});
+        url: offer.url, track: offer.track, domain: offer.domain, outreach: value, contact: offer.contactName || ""});
     },
     // Hooks for sync.js (the only file that talks to the network).
     snapshot: () => ({rows: rows.map(row => ({...row})), deleted: {...deleted}}),

@@ -168,11 +168,6 @@ function teamKeyword(job) {
     ["product designer", /designer|\bux\b/i], ["data", /\bdata\b/i], ["product marketing", /product marketing/i]].find(([, pattern]) => pattern.test(title));
   return found ? found[0] : TEAM_WORD[job.family] || "product";
 }
-// Recherche Google des profils publics : ne consomme pas le quota mensuel de recherches LinkedIn.
-function googlePeopleUrl(job) {
-  const company = String(job.company).replace(/["]/g, " ").trim();
-  return "https://www.google.com/search?q=" + encodeURIComponent('site:linkedin.com/in "' + company + '" "' + teamKeyword(job) + '"');
-}
 // L’onglet « Personnes » d’une page entreprise ne liste que ses employés (une recherche par mots-clés ramène
 // aussi d’anciens employés ou des profils qui citent le nom). Identifiants des pages entreprise LinkedIn :
 const COMPANY_PAGES = {
@@ -200,7 +195,7 @@ function contactUrl(job) {
 window.emjobsOfferInfo = url => {
   const job = url && offers.find(item => safeLink(item.url) === url);
   return job ? {family: job.family, kind: job.kind, skills: job.skills, contactUrl: contactUrl(job),
-    teamKeyword: teamKeyword(job), googleUrl: googlePeopleUrl(job)} : null;
+    teamKeyword: teamKeyword(job)} : null;
 };
 
 function parisToday() {
@@ -339,11 +334,17 @@ function fillCard(entry, today) {
   const people = card.querySelector(".card-people");
   people.href = contactUrl(j);
   people.title = COMPANY_PAGES[j.company]
-    ? "Employés de " + j.company + " : tape « " + teamKeyword(j) + " » dans la barre de recherche de la page"
+    ? "Contacts chez " + j.company
     : "Chercher sur LinkedIn : " + contactRoles(j).slice(0, 3).join(", ");
-  card.querySelector(".card-message").addEventListener("click", () => window.emjobsOutreach?.open({company: j.company, role: title,
-    family: j.family, kind: j.kind, city: (j.cities || []).join(" / "), url: href, skills: j.skills, contactUrl: contactUrl(j), teamKeyword: teamKeyword(j), googleUrl: googlePeopleUrl(j),
-    track: trackFor(j.family), domain: domainFor(j)}));
+  const offerInfo = {company: j.company, role: title,
+    family: j.family, kind: j.kind, city: (j.cities || []).join(" / "), url: href, skills: j.skills, contactUrl: contactUrl(j), teamKeyword: teamKeyword(j),
+    track: trackFor(j.family), domain: domainFor(j)};
+  card.querySelector(".card-message").addEventListener("click", () => window.emjobsOutreach?.open(offerInfo));
+  // « Contacts » ouvre le panneau ; le lien reste utilisable sans script ou avec Ctrl + clic.
+  people.addEventListener("click", event => {
+    if (!window.emjobsContacts || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault(); window.emjobsContacts.open(offerInfo);
+  });
   Object.assign(card.dataset, {company: j.company, role: title, family: j.family, city: (j.cities || []).join(" / ")});
   card.querySelector(".ai-badge").hidden = j.ai !== true;
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);

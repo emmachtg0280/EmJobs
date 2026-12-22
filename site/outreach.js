@@ -132,14 +132,14 @@
     const drafts = read(DRAFTS_KEY, {}), draft = drafts[key] || {};
     const advice = recommend(offer);
     let profile = read(PROFILE_KEY, {});
-    let approach = draft.approach || advice.approach, lang = draft.lang || (isEnglish(offer) ? "en" : "fr");
+    let approach = offer.approach || draft.approach || advice.approach, lang = draft.lang || (isEnglish(offer) ? "en" : "fr");
 
     const dialog = el("dialog", {class: "apply-dialog outreach-dialog", "aria-labelledby": "outreach-title"});
     const team = teamOf(offer.role);
     const facts = [team && "Équipe : " + team, offer.skills?.length && "Compétences citées : " + offer.skills.join(", ")].filter(Boolean).join(" · ");
     const tabs = el("div", {class: "tracker-tabs", role: "group", "aria-label": "Type de message"});
     const langs = el("div", {class: "tracker-tabs", role: "group", "aria-label": "Langue"});
-    const to = el("input", {type: "text", class: "apply-who", maxlength: "80", placeholder: "Prénom de la personne (facultatif)", "aria-label": "Prénom de la personne", value: (known?.contact || "").split(/[ ,]/)[0]});
+    const to = el("input", {type: "text", class: "apply-who", maxlength: "80", placeholder: "Prénom de la personne (facultatif)", "aria-label": "Prénom de la personne", value: offer.to || (known?.contact || "").split(/[ ,]/)[0]});
     const why = el("input", {type: "text", class: "apply-who", maxlength: "140", value: draft.why || "", "aria-label": "Ce qui te motive",
       placeholder: "Ce qui te motive chez eux, en une phrase (rend le message unique)"});
     const area = el("textarea", {class: "outreach-text", rows: "7", "aria-label": "Message"});
@@ -182,7 +182,7 @@
       // Une ligne déjà suivie avance d’un cran ; on n’en crée pas pour une simple copie.
       if (known && ["", "Contact à identifier"].includes(follow.value)) track("Message à envoyer");
     });
-    sent.addEventListener("click", () => track("Message envoyé"));
+    sent.addEventListener("click", () => { offer.onSent?.(); track("Message envoyé"); });
     close.addEventListener("click", () => dialog.remove());
     dialog.addEventListener("cancel", () => dialog.remove());
 
@@ -194,18 +194,17 @@
     settings.append(el("summary", {text: "Mon profil (reste dans ce navigateur)"}), profileArea, save);
     if (!Object.keys(profile).length) settings.open = true;
 
-    const people = offer.contactUrl ? el("a", {class: "secondary-action", href: offer.contactUrl, target: "_blank", rel: "noopener noreferrer", referrerpolicy: "no-referrer", text: "Contacts ↗"}) : null;
-    const google = offer.googleUrl ? el("a", {class: "secondary-action", href: offer.googleUrl, target: "_blank", rel: "noopener noreferrer", referrerpolicy: "no-referrer", text: "Profils de l’équipe via Google ↗"}) : null;
-    const tip = offer.teamKeyword ? el("p", {class: "outreach-facts", text: "Sur la page LinkedIn de l’entreprise, tape « " + offer.teamKeyword + " » dans la recherche d’employés."}) : null;
+    const people = window.emjobsContacts ? el("button", {type: "button", class: "secondary-action", text: "Contacts"}) : null;
+    people?.addEventListener("click", () => window.emjobsContacts.open(offer));
     dialog.append(el("h2", {id: "outreach-title", text: "Préparer un message"}),
       el("p", {class: "apply-offer"}, el("strong", {text: offer.company}), " · " + offer.role),
       el("p", {class: "outreach-advice"}, el("strong", {text: "À cibler : " + advice.target}), ", puis " + advice.then + ". " + advice.reason),
       ...(facts ? [el("p", {class: "outreach-facts", text: facts})] : []),
-      ...(tip ? [tip] : []), settings, tabs, langs, to, why, area, count,
-      el("div", {class: "apply-actions"}, copy, sent, ...(people ? [people] : []), ...(google ? [google] : []), follow, close), status);
+      settings, tabs, langs, to, why, area, count,
+      el("div", {class: "apply-actions"}, copy, sent, ...(people ? [people] : []), follow, close), status);
     document.body.append(dialog);
     press(tabs, approach); press(langs, lang);
-    if (draft.text) { area.value = draft.text; counter(); } else generate();
+    if (draft.text && !offer.to) { area.value = draft.text; counter(); } else generate();
     dialog.showModal();
   }
   globalThis.emjobsOutreach = {open, recommend};

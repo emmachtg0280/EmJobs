@@ -24,9 +24,9 @@ from .dates import display_day, display_start
 from .safety import assert_public, public_url, validate_snapshot
 
 SITE = ROOT / "site"
-ASSETS = ("index.html", "site.css", "tracker.css", "app.js", "sources.js", "outreach.js", "tracker.js", "sync.js", "em-logo.svg", "og-image.png",
+ASSETS = ("index.html", "site.css", "tracker.css", "app.js", "sources.js", "outreach.js", "contacts.js", "tracker.js", "sync.js", "em-logo.svg", "og-image.png",
           "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png")
-VERSIONED = ("site.css", "tracker.css", "app.js", "sources.js", "outreach.js", "tracker.js", "sync.js", "em-logo.svg")
+VERSIONED = ("site.css", "tracker.css", "app.js", "sources.js", "outreach.js", "contacts.js", "tracker.js", "sync.js", "em-logo.svg")
 
 
 def site_links() -> tuple[str, str]:

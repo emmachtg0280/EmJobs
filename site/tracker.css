@@ -76,3 +76,11 @@
 .outreach-profile{margin:0 0 12px;font-size:13px}
 .outreach-profile summary{cursor:pointer;font-weight:600;margin-bottom:6px}
 .apply-actions select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit;font-size:12px}
+.contacts-dialog h3{margin:14px 0 8px;font-size:14px}
+.contacts-chips{display:flex;flex-wrap:wrap;gap:6px}
+.contacts-chip{padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:12.5px;font-weight:600;text-decoration:none}
+.contacts-chip:hover{background:var(--tint)}
+.contacts-nav{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font-size:12.5px}
+.contacts-person{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.contacts-person p{margin:0 0 8px}
+.contacts-person .apply-actions{margin-bottom:6px}
