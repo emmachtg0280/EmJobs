@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://teeloxpgmhetpeeodfpk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f3fc" media="(prefers-color-scheme: light)">
@@ -31,6 +31,7 @@
   <script src="app.js" defer></script>
   <script src="sources.js" defer></script>
   <script src="tracker.js" defer></script>
+  <script src="sync.js" defer></script>
 </head>
 <body>
 <main>
@@ -93,7 +94,7 @@
   </section>
   <section id="tracker-view" aria-label="Tracker de candidatures" hidden>
     <div class="intro tracker-intro">
-      <div><h1>Mon <span class="gradient">tracker</span></h1><p>Tes candidatures, au même format que ta feuille de suivi. Enregistré dans ce navigateur uniquement.</p></div>
+      <div><h1>Mon <span class="gradient">tracker</span></h1><p>Tes candidatures, au même format que ta feuille de suivi. Enregistré dans ce navigateur, avec une synchronisation privée facultative entre tes appareils.</p></div>
       <div class="tracker-actions">
         <button id="tracker-add" class="primary-action" type="button">Ajouter une ligne <span aria-hidden="true">+</span></button>
         <button id="tracker-export-xlsx" class="primary-action" type="button">Télécharger en Excel (.xlsx)</button>
@@ -101,6 +102,7 @@
         <label class="secondary-action tracker-file">Importer un CSV<input id="tracker-import" type="file" accept=".csv,.tsv,.txt,text/csv"></label>
       </div>
     </div>
+    <div id="tracker-sync" class="tracker-sync"></div>
     <p id="tracker-storage" class="tracker-warning" role="status" hidden>Ce navigateur n’enregistre pas les données du site : exporte ton tracker en CSV avant de fermer la page.</p>
     <div class="tracker-toolbar">
       <div class="tracker-tabs" role="group" aria-label="Vue du tracker">
@@ -114,7 +116,7 @@
       <div class="tracker-meta"><span id="tracker-count"></span><span>Clique sur un en-tête pour trier. Les colonnes grisées se calculent toutes seules.</span></div>
       <div class="tracker-scroll"><table class="tracker-table"><thead id="tracker-head"></thead><tbody id="tracker-body"></tbody></table></div>
       <p id="tracker-empty" hidden></p>
-      <p class="tracker-privacy">Tes lignes restent dans ce navigateur : elles ne sont ni envoyées ni publiées, mais elles ne se synchronisent pas entre appareils. Exporte en CSV pour sauvegarder ou ouvrir dans Excel ou Google Sheets.</p>
+      <p class="tracker-privacy">Sans connexion, tes lignes restent dans ce navigateur : elles ne sont ni envoyées ni publiées. Si tu te connectes, elles sont copiées dans ta base privée (accessible uniquement avec ton adresse e-mail), jamais sur le site public. Exporte en CSV pour sauvegarder ou ouvrir dans Excel ou Google Sheets.</p>
     </div>
     <div id="tracker-summary" hidden>
       <div class="tracker-unit"><label for="tracker-unit">Unité de rémunération pour les moyennes</label><select id="tracker-unit"></select></div>

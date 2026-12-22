@@ -84,4 +84,25 @@ assert.equal(imported[0].outcome, "Rejected");
 assert.equal(imported[0].payLow, "1800.5");
 assert.deepEqual(t.rowsFromCSV("n'importe quoi"), []);
 
+// Sync merge: last edit wins per row, deletions win over older copies, new remote rows come first
+const {mergeRows} = require(path.join(__dirname, "..", "site", "sync.js"));
+const mine = [{id: "a", company: "A", u: 100}, {id: "b", company: "B", u: 300}, {id: "c", company: "C", u: 0}];
+const theirs = [
+  {id: "a", data: {company: "A2", u: 200}},      // newer remote edit
+  {id: "b", data: {company: "B0", u: 100}},      // older remote edit
+  {id: "d", data: {company: "D", u: 150}},       // only remote
+  {id: "e", data: {deleted: true, u: 50}},       // remote tombstone for something unknown locally
+];
+const merged = mergeRows(mine, {x: 400}, theirs);
+assert.deepEqual(merged.rows.map(item => item.id), ["d", "a", "b", "c"]);
+assert.equal(merged.rows.find(item => item.id === "a").company, "A2");
+assert.equal(merged.rows.find(item => item.id === "b").company, "B");
+assert.deepEqual(merged.deleted, {e: 50, x: 400});
+assert.deepEqual(merged.push.map(item => item.id).sort(), ["b", "c", "x"]);
+const afterDelete = mergeRows([{id: "a", company: "A", u: 100}], {}, [{id: "a", data: {deleted: true, u: 500}}]);
+assert.deepEqual(afterDelete.rows, []);
+assert.equal(afterDelete.push.length, 0);
+const again = mergeRows(merged.rows, merged.deleted, theirs.concat([{id: "b", data: {company: "B", u: 300}}, {id: "c", data: {company: "C", u: 0}}, {id: "x", data: {deleted: true, u: 400}}]));
+assert.equal(again.push.length, 0);
+
 console.log("tracker logic: ok");
