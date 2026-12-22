@@ -63,3 +63,16 @@
 .tracker-sync-status{margin:0;flex:1 1 280px;font-size:.92rem;opacity:.85}
 .tracker-sync-form{display:flex;flex-wrap:wrap;gap:8px}
 .tracker-sync-form input{min-width:230px;padding:9px 12px;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;font:inherit}
+.tracker-message-button{display:block;margin:0 9px 6px;padding:3px 9px;border-radius:999px;font-size:11.5px}
+.outreach-dialog{width:min(94vw,560px);max-height:90vh;overflow:auto}
+.outreach-dialog .apply-offer{margin-bottom:8px}
+.outreach-advice,.outreach-facts{margin:0 0 10px;font-size:13px;color:#4a4158}
+.outreach-dialog .tracker-tabs{margin:0 8px 10px 0;flex-wrap:wrap}
+.outreach-dialog .apply-who{margin-bottom:8px}
+.outreach-text{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d9d3e3;border-radius:10px;font:inherit;font-size:14px;resize:vertical}
+.outreach-count{margin:4px 0 10px;text-align:right;font-size:12px;color:var(--muted)}
+.outreach-count.is-over{color:#a3261b;font-weight:700}
+.outreach-status{min-height:1.3em;margin:8px 0 0;font-size:12.5px}
+.outreach-profile{margin:0 0 12px;font-size:13px}
+.outreach-profile summary{cursor:pointer;font-weight:600;margin-bottom:6px}
+.apply-actions select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit;font-size:12px}

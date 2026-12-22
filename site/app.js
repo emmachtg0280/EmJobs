@@ -184,6 +184,12 @@ function contactUrl(job) {
   return "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(teamSearch(job)) + "&origin=GLOBAL_SEARCH_HEADER";
 }
 
+// Lu par le tracker pour préparer un message sur une ligne venue d’une offre publiée.
+window.emjobsOfferInfo = url => {
+  const job = url && offers.find(item => safeLink(item.url) === url);
+  return job ? {family: job.family, kind: job.kind, skills: job.skills, contactUrl: contactUrl(job)} : null;
+};
+
 function parisToday() {
   return new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
 }
@@ -322,6 +328,9 @@ function fillCard(entry, today) {
   people.title = COMPANY_PAGES[j.company]
     ? "Employés de " + j.company + " sur LinkedIn, filtrés sur « " + (TEAM_WORD[j.family] || "product") + " »"
     : "Chercher sur LinkedIn : " + contactRoles(j).slice(0, 3).join(", ");
+  card.querySelector(".card-message").addEventListener("click", () => window.emjobsOutreach?.open({company: j.company, role: title,
+    family: j.family, kind: j.kind, city: (j.cities || []).join(" / "), url: href, skills: j.skills, contactUrl: contactUrl(j),
+    track: trackFor(j.family), domain: domainFor(j)}));
   Object.assign(card.dataset, {company: j.company, role: title, family: j.family, city: (j.cities || []).join(" / ")});
   card.querySelector(".ai-badge").hidden = j.ai !== true;
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);

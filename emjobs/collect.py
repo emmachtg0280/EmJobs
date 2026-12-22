@@ -15,6 +15,7 @@ from .classify import cities, classify, contains, normalize, score
 from .config import Criteria, Source, load_criteria, load_sources
 from .connectors import CONNECTORS, RawJob
 from .dates import start_month
+from .skills import skills_in
 
 log = logging.getLogger("emjobs")
 MAX_DETAILS_PER_SOURCE = 150
@@ -39,6 +40,7 @@ class Offer:
     score: int
     ai: bool = False
     source: str = ""  # Configured source; differs from company for group boards (BPCE, Crédit Agricole).
+    skills: tuple[str, ...] = ()  # Compétences citées dans l’annonce (liste fermée, voir skills.py).
 
 
 def title_candidate(title: str, criteria: Criteria) -> bool:
@@ -105,6 +107,7 @@ def offers_from(source: Source, jobs: list[RawJob], *, criteria: Criteria, today
             kind=match.kind, family=match.family, cities=match.cities,
             location_source=" / ".join(dict.fromkeys(l.strip() for l in job.locations if l and l.strip()))[:300],
             url=job.url, published=published, published_inferred=not job.published,
+            skills=skills_in(job.title, job.description),
             start=start_month(job.title, job.description, today=today),
             score=score(match, ai=source.ai, age_days=_age(published, today), criteria=criteria), ai=source.ai, source=source.name,
         ))
@@ -177,6 +180,7 @@ def _offer_from_record(row: dict, source: Source) -> Offer | None:
                      family=row["family"], cities=tuple(row["cities"]), location_source=row.get("location_source", ""),
                      url=row["url"], published=row["published"], published_inferred=row["date_label"].startswith("Détectée"),
                      start="asap" if row.get("start") == "Dès que possible" else row.get("start_month", ""),
-                     score=int(row.get("score", 0)), ai=source.ai, source=source.name)
+                     score=int(row.get("score", 0)), ai=source.ai, source=source.name,
+                     skills=tuple(str(item) for item in (row.get("skills") or [])[:4]))
     except (KeyError, TypeError, ValueError):
         return None
