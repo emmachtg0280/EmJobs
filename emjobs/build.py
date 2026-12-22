@@ -59,7 +59,7 @@ def record(offer: Offer, logos: dict[str, str]) -> dict:
         "date_label": ("Détectée le " if offer.published_inferred else "Publiée le ") + display_day(offer.published),
         "start": display_start(offer.start), "start_month": offer.start if offer.start != "asap" else "",
         "score": offer.score, "logo": logos.get(offer.company) or logos.get(offer.source, ""), "ai": offer.ai,
-        "source": offer.source or offer.company, "skills": list(offer.skills),
+        "source": offer.source or offer.company, "skills": list(offer.skills), "brief": offer.brief,
     }
 
 
