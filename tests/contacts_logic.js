@@ -6,9 +6,11 @@ const hermes = {company: "Hermès", role: "STAGE - Product Owner IA Retail", bri
 const design = {company: "Acme", role: "Product Designer Intern (Payments)", brief: {units: ["Checkout Experience"], terms: ["Paiements", "Mobile"], tech: ["Figma"]}};
 const labels = offer => c.queries(offer).map(q => q.label);
 assert.equal(labels(hermes)[0], "Product Owner IA Retail");
-assert.ok(labels(hermes).includes("IA Retail") && labels(hermes).includes("Référent DATA IA"), labels(hermes));
+assert.deepEqual(labels(hermes), ["Product Owner IA Retail", "Référent DATA IA", "recrutement IA"]);
+const chanel = {company: "CHANEL", role: "Stage - Data Scientist - Parfums Beauté - H/F/X - Mars 2027", brief: {units: ["Parfums Beauté", "Intelligence Artificielle"], terms: ["Parfums Beauté", "Data", "IA"]}};
+assert.deepEqual(labels(chanel), ["Data Scientist Parfums Beauté", "Intelligence Artificielle", "recrutement Parfums Beauté"]);
 assert.ok(labels(design).every(label => !/retail|\bIA\b/i.test(label)) && labels(design).includes("Checkout Experience"), labels(design));
-assert.ok(labels(hermes).length <= 5);
+assert.ok(labels(hermes).length <= 3);
 const score = (title, offer = hermes) => c.evaluate(title, offer);
 assert.ok(score("Product Owner IA Retail").score > 60);
 assert.equal(score("Product Owner IA Retail").level, "direct");
