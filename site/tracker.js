@@ -17,6 +17,7 @@
   const COLUMNS = [
     {key: "company", label: "Company", type: "text", cls: "c-company"},
     {key: "role", label: "Role", type: "text", cls: "c-role"},
+    {key: "city", label: "City", type: "text", cls: "c-medium"},
     {key: "lead", label: "Lead Type", type: "select", options: OPTIONS.lead, cls: "c-short"},
     {key: "source", label: "Source", type: "text", list: "tracker-sources", cls: "c-medium"},
     {key: "track", label: "Track", type: "select", options: OPTIONS.track, cls: "c-medium"},
@@ -32,6 +33,7 @@
     {key: "payMid", label: "Pay Midpoint", type: "calc", cls: "c-num"},
     {key: "unit", label: "Pay Unit", type: "select", options: OPTIONS.unit, cls: "c-short"},
     {key: "url", label: "Link", type: "url", cls: "c-medium"},
+    {key: "contact", label: "Contact", type: "text", cls: "c-medium"},
     {key: "notes", label: "Notes", type: "text", cls: "c-role"},
   ];
   const STORED = COLUMNS.filter(column => column.type !== "calc");
@@ -287,7 +289,8 @@
     try { localStorage.setItem(STORE_KEY + ".check", "1"); localStorage.removeItem(STORE_KEY + ".check"); } catch { storageOk = false; }
   }
   function blankRowKeepId(item) {
-    const row = blankRow(item);
+    const old = /^Contact : (.+)$/.exec(String(item.notes || "").trim()); // ancien format : le contact était dans les notes
+    const row = blankRow(old && !item.contact ? {...item, contact: old[1], notes: ""} : item);
     if (typeof item.id === "string" && /^[\w-]{1,64}$/.test(item.id)) row.id = item.id;
     row.u = Number(item.u) > 0 ? Math.floor(Number(item.u)) : 0; // rows from before sync have no edit time: any synced copy wins
     return row;
@@ -540,5 +543,15 @@
       persist(); renderTable(); if (tab === "summary") renderSummary();
     },
     onChange: listener => { listeners.push(listener); },
+    // Appelé par app.js avec {lien d’offre: ville} : ne remplit que les villes vides.
+    fillCities(byUrl) {
+      let count = 0;
+      for (const row of rows) {
+        const city = row.url && !row.city ? validValue(COLUMNS.find(column => column.key === "city"), byUrl[row.url]) : "";
+        if (city) { row.city = city; row.u = Date.now(); count++; }
+      }
+      if (count) changed(true);
+      return count;
+    },
   };
 })();
