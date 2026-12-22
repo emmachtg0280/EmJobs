@@ -1785,3 +1785,17 @@ ats = "indexventures"
 slug = "www.indexventures.com"
 secteur = "Logiciels & outils"
 domaine = "indexventures.com"
+
+[[source]]
+nom = "Accel (portefeuille)"
+ats = "getro"
+slug = "jobs.accel.com/8672"
+secteur = "Logiciels & outils"
+domaine = "jobs.accel.com"
+
+[[source]]
+nom = "General Catalyst (portefeuille)"
+ats = "getro"
+slug = "jobs.generalcatalyst.com/222"
+secteur = "Logiciels & outils"
+domaine = "jobs.generalcatalyst.com"
