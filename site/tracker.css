@@ -59,3 +59,7 @@
 .apply-actions{display:flex;flex-wrap:wrap;gap:10px}
 .apply-actions a{display:inline-flex;align-items:center;text-decoration:none}
 .apply-who{width:100%;margin:0 0 14px;padding:10px 12px;border:1px solid #d9d3e3;border-radius:10px;font-size:14px;box-sizing:border-box}
+.tracker-sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.tracker-sync-status{margin:0;flex:1 1 280px;font-size:.92rem;opacity:.85}
+.tracker-sync-form{display:flex;flex-wrap:wrap;gap:8px}
+.tracker-sync-form input{min-width:230px;padding:9px 12px;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;font:inherit}
