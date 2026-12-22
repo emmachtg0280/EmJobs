@@ -161,6 +161,29 @@ function teamSearch(job) {
   return '"' + company + '" (' + roles + ")";
 }
 
+// L’onglet « Personnes » d’une page entreprise ne liste que ses employés (une recherche par mots-clés ramène
+// aussi d’anciens employés ou des profils qui citent le nom). Identifiants des pages entreprise LinkedIn :
+const COMPANY_PAGES = {
+  "CHANEL": "chanel", "Wiremind": "wiremind", "Revolut": "revolut", "Hermès": "hermes", "Richemont": "richemont",
+  "Hubvisory": "hubvisory", "Yousign": "yousign", "Alan": "avec-alan", "Voodoo": "voodoo.io",
+  "Christian Dior Couture": "christian-dior-couture", "Bigblue": "bigblue-co", "Deliveroo": "deliveroo", "Amazon": "amazon",
+  "Brevo": "brevo", "Salesforce": "salesforce", "AXA": "axa", "BlackRock": "blackrock", "Kering": "kering",
+  "Louis Vuitton": "louis-vuitton", "LVMH": "lvmh", "Groupe Bon Marché": "le-bon-marche", "Moët Hennessy": "moethennessy",
+  "NVIDIA": "nvidia", "Nabla": "nablahq", "Theodo": "theodo", "Doctolib": "doctolib", "Ubisoft": "ubisoft", "Sephora": "sephora",
+  "S&P Global": "spglobal", "Parfums Christian Dior": "parfums-christian-dior", "Cloudflare": "cloudflare", "Odin": "joinodin",
+  "Stripe": "stripe", "Devoteam": "devoteam", "Alma": "almapay", "Adobe": "adobe", "Société Générale": "societe-generale",
+  "HelloFresh": "hellofresh", "Thales": "thales",
+};
+const TEAM_WORD = {
+  "Product Management": "product", "Product Marketing & Chef de produit": "product marketing", "Data": "data",
+  "Design & UX Research": "design", "Growth & Strategy": "growth", "Tech accessible": "engineering",
+};
+function contactUrl(job) {
+  const page = COMPANY_PAGES[job.company];
+  if (page) return "https://www.linkedin.com/company/" + page + "/people/?keywords=" + encodeURIComponent(TEAM_WORD[job.family] || "product");
+  return "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(teamSearch(job)) + "&origin=GLOBAL_SEARCH_HEADER";
+}
+
 function parisToday() {
   return new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
 }
@@ -295,8 +318,10 @@ function fillCard(entry, today) {
   card.querySelector(".kind").dataset.kind = kindLabel;
   // LinkedIn : simple recherche de personnes ouverte dans l’onglet de l’utilisateur (rien n’est collecté).
   const people = card.querySelector(".card-people");
-  people.href = "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(teamSearch(j)) + "&origin=GLOBAL_SEARCH_HEADER";
-  people.title = "Chercher sur LinkedIn, dans l’équipe qui recrute (pas les RH) : " + contactRoles(j).slice(0, 3).join(", ");
+  people.href = contactUrl(j);
+  people.title = COMPANY_PAGES[j.company]
+    ? "Employés de " + j.company + " sur LinkedIn, filtrés sur « " + (TEAM_WORD[j.family] || "product") + " »"
+    : "Chercher sur LinkedIn : " + contactRoles(j).slice(0, 3).join(", ");
   Object.assign(card.dataset, {company: j.company, role: title, family: j.family, city: (j.cities || []).join(" / ")});
   card.querySelector(".ai-badge").hidden = j.ai !== true;
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);
