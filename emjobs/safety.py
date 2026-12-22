@@ -55,7 +55,7 @@ def validate_snapshot(data: dict) -> None:
         raise ValueError("Publication refusée : diagnostic des sources invalide")
     datetime.fromisoformat(data["updated"])
     for record in data["offers"]:
-        if set(record) != OFFER_FIELDS:
+        if set(record) - {"skills"} != OFFER_FIELDS:  # absent des publications antérieures
             raise ValueError("Publication refusée : champs d'offre inattendus")
         if record["kind"] not in KINDS:
             raise ValueError("Publication refusée : type de contrat inconnu")
@@ -67,3 +67,6 @@ def validate_snapshot(data: dict) -> None:
             if not isinstance(record[name], str) or len(record[name]) > 1000:
                 raise ValueError(f"Publication refusée : champ « {name} » invalide")
         public_url(record["url"])
+        skills = record.get("skills", [])
+        if not isinstance(skills, list) or len(skills) > 4 or not all(isinstance(s, str) and len(s) <= 40 for s in skills):
+            raise ValueError("Publication refusée : compétences invalides")

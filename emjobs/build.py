@@ -24,9 +24,9 @@ from .dates import display_day, display_start
 from .safety import assert_public, public_url, validate_snapshot
 
 SITE = ROOT / "site"
-ASSETS = ("index.html", "site.css", "tracker.css", "app.js", "sources.js", "tracker.js", "sync.js", "em-logo.svg", "og-image.png",
+ASSETS = ("index.html", "site.css", "tracker.css", "app.js", "sources.js", "outreach.js", "tracker.js", "sync.js", "em-logo.svg", "og-image.png",
           "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png")
-VERSIONED = ("site.css", "tracker.css", "app.js", "sources.js", "tracker.js", "sync.js", "em-logo.svg")
+VERSIONED = ("site.css", "tracker.css", "app.js", "sources.js", "outreach.js", "tracker.js", "sync.js", "em-logo.svg")
 
 
 def site_links() -> tuple[str, str]:
@@ -59,7 +59,7 @@ def record(offer: Offer, logos: dict[str, str]) -> dict:
         "date_label": ("Détectée le " if offer.published_inferred else "Publiée le ") + display_day(offer.published),
         "start": display_start(offer.start), "start_month": offer.start if offer.start != "asap" else "",
         "score": offer.score, "logo": logos.get(offer.company) or logos.get(offer.source, ""), "ai": offer.ai,
-        "source": offer.source or offer.company,
+        "source": offer.source or offer.company, "skills": list(offer.skills),
     }
 
 
