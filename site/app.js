@@ -164,7 +164,7 @@ function teamSearch(job) {
 // L’onglet « Personnes » d’une page entreprise ne liste que ses employés (une recherche par mots-clés ramène
 // aussi d’anciens employés ou des profils qui citent le nom). Identifiants des pages entreprise LinkedIn :
 const COMPANY_PAGES = {
-  "CHANEL": "chanel", "Wiremind": "wiremind", "Revolut": "revolut", "Hermès": "hermes", "Richemont": "richemont",
+  "CHANEL": "chanel", "Wiremind": "wiremind", "Revolut": "revolut", "Hermès": "hermes-group", "Richemont": "richemont",
   "Hubvisory": "hubvisory", "Yousign": "yousign", "Alan": "avec-alan", "Voodoo": "voodoo.io",
   "Christian Dior Couture": "christian-dior-couture", "Bigblue": "bigblue-co", "Deliveroo": "deliveroo", "Amazon": "amazon",
   "Brevo": "brevo", "Salesforce": "salesforce", "AXA": "axa", "BlackRock": "blackrock", "Kering": "kering",
