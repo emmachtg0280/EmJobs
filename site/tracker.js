@@ -11,6 +11,7 @@
     track: ["", "Product", "Data", "Design", "Growth", "Strategy", "Unknown"],
     outcome: ["", "Offer Accepted", "Offer Received", "Offer Declined", "Rejected", "Withdrawn", "Superseded", "No Response"],
     stage: ["", "Applied", "Recruiter Screen", "Interview", "Case / Test", "Final Round", "Offer"],
+    outreach: ["", "Contact à identifier", "Message à envoyer", "Message envoyé", "Réponse reçue", "Échange organisé"],
     unit: ["", "€/mois", "€/an", "£/mois", "£/an", "$/an"],
   };
   // Same columns, same order as the reference job-search sheet; Domain, Pay Unit, Link and Notes are added.
@@ -34,6 +35,7 @@
     {key: "unit", label: "Pay Unit", type: "select", options: OPTIONS.unit, cls: "c-short"},
     {key: "url", label: "Link", type: "url", cls: "c-medium"},
     {key: "contact", label: "Contact", type: "text", cls: "c-medium"},
+    {key: "outreach", label: "Suivi contact", type: "select", options: OPTIONS.outreach, cls: "c-role"},
     {key: "notes", label: "Notes", type: "text", cls: "c-role"},
   ];
   const STORED = COLUMNS.filter(column => column.type !== "calc");
@@ -86,6 +88,8 @@
   }
 
   const isOffer = row => row.outcome.startsWith("Offer");
+  // Ligne créée pour un message à un contact, sans candidature : elle ne compte pas dans la synthèse.
+  const isProspect = row => Boolean(row.outreach && !row.applied && !row.outcome && !row.stage);
   const mean = list => list.length ? Math.round(list.reduce((sum, value) => sum + value, 0) / list.length) : null;
   function tally(list) {
     const opportunities = list.length;
@@ -97,7 +101,7 @@
       offers, rejected, withdrawn, other: opportunities - offers - rejected - withdrawn};
   }
   function summarize(rows, today, unit) {
-    const items = rows.filter(row => row.company).map(row => ({...row, ...derived(row, today)}));
+    const items = rows.filter(row => row.company && !isProspect(row)).map(row => ({...row, ...derived(row, today)}));
     const group = keyOf => {
       const groups = new Map();
       for (const item of items) {
@@ -291,6 +295,7 @@
   function blankRowKeepId(item) {
     const old = /^Contact : (.+)$/.exec(String(item.notes || "").trim()); // ancien format : le contact était dans les notes
     const row = blankRow(old && !item.contact ? {...item, contact: old[1], notes: ""} : item);
+    if (item.outreach === undefined && !row.outcome) row.outreach = "Contact à identifier"; // candidature en cours
     if (typeof item.id === "string" && /^[\w-]{1,64}$/.test(item.id)) row.id = item.id;
     row.u = Number(item.u) > 0 ? Math.floor(Number(item.u)) : 0; // rows from before sync have no edit time: any synced copy wins
     return row;
@@ -361,6 +366,14 @@
     return row.url ? el("a", {class: "tracker-open", href: row.url, target: "_blank", rel: "noopener noreferrer",
       "aria-label": "Ouvrir le lien : " + (row.company || row.url), text: "↗"}) : null;
   }
+  const offerOf = row => ({company: row.company, role: row.role, city: row.city, url: row.url, rowId: row.id,
+    family: {Product: "Product Management", Data: "Data", Design: "Design & UX Research", Growth: "Growth & Strategy", Strategy: "Growth & Strategy"}[row.track] || "",
+    ...(globalThis.emjobsOfferInfo?.(row.url) || {})});
+  function messageButton(row) {
+    const advice = globalThis.emjobsOutreach?.recommend(offerOf(row));
+    return el("button", {type: "button", class: "tracker-message-button", "data-action": "message",
+      title: advice ? "À cibler : " + advice.target : "", text: "Préparer un message"});
+  }
   function rowElement(row, today) {
     const tr = el("tr", {"data-id": row.id, class: rowClass(row)});
     for (const column of COLUMNS) {
@@ -368,6 +381,7 @@
       if (column.type === "calc") { td.dataset.calc = column.key; td.textContent = cellValue(row, column, today); }
       else {
         td.append(control(row, column));
+        if (column.key === "outreach" && row.company) td.append(messageButton(row));
         if (column.type === "url") { const link = linkFor(row); if (link) td.append(link); }
       }
       tr.append(td);
@@ -495,7 +509,7 @@
     byId("tracker-add").addEventListener("click", () => {
       if (rows.length >= MAX_ROWS) { say("Limite de " + MAX_ROWS + " lignes atteinte."); return; }
       query = ""; byId("tracker-search").value = ""; sort = {key: "", dir: 1};
-      rows.unshift(blankRow({applied: isoDay()})); changed(true);
+      rows.unshift(blankRow({applied: isoDay(), outreach: "Contact à identifier"})); changed(true);
       byId("tracker-body").querySelector("input")?.focus();
     });
     byId("tracker-export").addEventListener("click", () => {
@@ -514,6 +528,12 @@
     body.addEventListener("input", event => { if (event.target.tagName !== "SELECT") onEdit(event); });
     body.addEventListener("change", onEdit);
     body.addEventListener("click", event => {
+      const message = event.target.closest("[data-action='message']");
+      if (message) {
+        const row = rows.find(item => item.id === message.closest("tr").dataset.id);
+        if (row) globalThis.emjobsOutreach?.open(offerOf(row));
+        return;
+      }
       const button = event.target.closest("[data-action='delete']"); if (!button) return;
       const tr = button.closest("tr"), index = rows.findIndex(item => item.id === tr.dataset.id);
       if (index < 0) return;
@@ -530,10 +550,35 @@
   init();
   // Utilisé par la pop-up « Tu as postulé ? » de la page des offres.
   globalThis.emjobsTracker = {
-    hasUrl: (url, lead) => rows.some(row => row.url === url && (!lead || row.lead === lead)),
+    hasUrl: (url, lead) => rows.some(row => row.url === url && !isProspect(row) && (!lead || row.lead === lead)),
     add(values) {
+      // Une candidature sur une offre déjà dans le suivi des messages complète la même ligne.
+      const prospect = values.applied && values.url && rows.find(row => row.url === values.url && row.lead === values.lead && isProspect(row));
+      if (prospect) {
+        const kept = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "" && value !== undefined));
+        Object.assign(prospect, blankRow({...prospect, ...kept}), {id: prospect.id, u: Date.now()});
+        changed(true); return true;
+      }
       if (rows.length >= MAX_ROWS) return false;
-      rows.unshift(blankRow(values)); changed(true); return true;
+      rows.unshift(blankRow({outreach: "Contact à identifier", ...values})); changed(true); return true;
+    },
+    outreachOptions: OPTIONS.outreach.slice(1),
+    // La ligne suivie pour une offre : celle demandée, sinon la ligne « warm » du même lien, sinon la première.
+    find(offer) {
+      const same = rows.filter(row => offer.rowId ? row.id === offer.rowId : offer.url && row.url === offer.url);
+      const row = same.find(item => item.lead === "Warm") || same[0];
+      return row ? {...row} : null;
+    },
+    // Met à jour le suivi ; depuis une offre pas encore suivie, ou seulement « cold », ajoute la ligne « warm ».
+    setOutreach(offer, value) {
+      const id = this.find(offer)?.id, row = rows.find(item => item.id === id);
+      if (row && (offer.rowId || row.lead !== "Cold")) {
+        row.outreach = validValue(COLUMNS.find(column => column.key === "outreach"), value); row.u = Date.now();
+        changed(true); return true;
+      }
+      if (offer.rowId) return false;
+      return this.add({company: offer.company, role: offer.role, city: offer.city || "", lead: "Warm", source: "Em Jobs",
+        url: offer.url, track: offer.track, domain: offer.domain, outreach: value});
     },
     // Hooks for sync.js (the only file that talks to the network).
     snapshot: () => ({rows: rows.map(row => ({...row})), deleted: {...deleted}}),
