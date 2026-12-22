@@ -17,13 +17,14 @@
   };
   const RECRUITER = /talent|recruit|recrut|human resources|ressources humaines|\bhr\b|\brh\b|people partner|campus/;
   const LEADS = /\b(head|lead|manager|director|directeur|directrice|responsable|referent|referente|chief|vp|chef|cheffe)\b/;
-  const CONTRACT = /\b(stage|stagiaire|intern|internship|alternance|alternant|apprenti|apprentie|apprentissage|graduate|junior|vie|assistant|assistante|h\/f|f\/h|m\/f|20\d\d)\b/gi;
+  const CONTRACT = /\b(stage|stagiaire|intern|internship|alternance|alternant|apprenti|apprentie|apprentissage|graduate|junior|vie|assistant|assistante|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|january|february|march|april|june|july|september|october|november|december|20\d\d)(?![a-zà-ÿ])/gi;
+  const GENDER = /(?<![a-zà-ÿ])[hfmwx](\s*\/\s*[hfmwxnd]){1,3}(?![a-zà-ÿ])/gi;
   const STOP = new Set("de des du la le les l d and et the of in at a au aux en team equipe direction domaine department office referent si it".split(" "));
 
   const plain = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const words = value => plain(value).split(/[^a-z0-9]+/).filter(word => word.length > 1 && !STOP.has(word));
   const isTopic = word => Object.values(SYNONYMS).some(pattern => pattern.test(word));
-  const roleCore = role => String(role || "").replace(/\([^)]*\)/g, " ").replace(CONTRACT, " ").replace(/[|:,–—]| - /g, " ").replace(/^[\s-]+|[\s-]+$/g, "").replace(/\s+/g, " ").trim();
+  const roleCore = role => String(role || "").replace(/\([^)]*\)/g, " ").replace(GENDER, " ").replace(CONTRACT, " ").replace(/[|:,–—]| - /g, " ").replace(/^[\s-]+|[\s-]+$/g, "").replace(/\s+/g, " ").trim();
   const unitName = unit => String(unit || "").replace(/^(la |le |l[’'])?(direction|domaine|pôle|département|équipe)\s+/i, "").replace(/[&/,]+/g, " ").replace(/\s+/g, " ").trim();
 
   // Ce que l’annonce dit (lu à la collecte), complété par l’intitulé quand elle ne dit rien.
@@ -33,19 +34,20 @@
     return {units: brief.units || [], manager: brief.manager || "", terms: brief.terms?.length ? brief.terms : fromTitle,
       tech: brief.tech || [], core: roleCore(offer.role), read: Boolean(offer.brief && Object.keys(offer.brief).length)};
   }
-  // Quelques recherches, toutes tirées de cette annonce. Aucune liste fixe par métier.
+  // Trois recherches au plus, toutes tirées de cette annonce, aucune ne répétant les mots d’une autre.
   function queries(offer) {
-    const p = profileOf(offer), list = [], seen = new Set();
-    const add = (level, label, why) => {
-      const text = String(label || "").replace(/\s+/g, " ").trim(), key = plain(text);
-      if (text.length < 3 || seen.has(key)) return;
-      seen.add(key); list.push({level, label: text, why});
+    const p = profileOf(offer), list = [], used = new Set();
+    const add = (level, ...labels) => {
+      for (const label of labels) {
+        const text = String(label || "").replace(/\s+/g, " ").trim(), found = words(text);
+        if (text.length < 3 || !found.some(word => !used.has(word))) continue;
+        found.forEach(word => used.add(word)); list.push({level, label: text}); return;
+      }
     };
-    add("direct", p.core, "intitulé du poste");
-    if (p.terms.length > 1) add("direct", p.terms.slice(0, 2).join(" "), "périmètre de l’annonce");
-    add("management", unitName(p.manager), "personne à qui le poste est rattaché, citée dans l’annonce");
-    add("management", unitName(p.units[0]), "équipe citée dans l’annonce");
-    add("recrutement", "recrutement " + (p.terms[0] || p.core), "recrutement sur ce domaine");
+    add("direct", p.core);
+    add("management", unitName(p.manager), ...p.units.map(unitName));
+    const domain = p.terms[0] || p.core;
+    if (domain) list.push({level: "recrutement", label: "recrutement " + domain});
     return list;
   }
   const searchUrl = (company, label) => "https://www.linkedin.com/search/results/people/?keywords=" + encodeURIComponent(company + " " + label);
@@ -169,13 +171,21 @@
     const network = el("div", {class: "contacts-network"});
 
     const fact = (label, value) => value ? [el("p", {class: "outreach-facts"}, el("strong", {text: label + " : "}), value)] : [];
-    const team = el("div", {},
-      ...fact("Équipe citée", profile.units.join(" · ")), ...fact("Rattachement", profile.manager),
-      ...fact("Périmètre", profile.terms.join(", ")), ...fact("Technologies", profile.tech.join(", ")),
-      ...(profile.read ? [] : [el("p", {class: "outreach-advice", text: "Le texte de cette annonce n’a pas été lu : le périmètre vient du seul intitulé."})]));
-    const searches = el("div", {class: "contacts-searches"}, ...queries(offer).map(query =>
-      el("p", {}, el("span", {class: "contacts-level", text: LEVELS[query.level]}), " ",
-        link(searchUrl(offer.company, query.label), query.label + " ↗", "contacts-chip"), " ", el("span", {class: "outreach-facts", text: query.why}))));
+    const fold = (title, ...children) => el("details", {class: "outreach-profile"}, el("summary", {text: title}), ...children);
+    const seen = new Set();
+    const headline = [...profile.units.map(unitName), ...profile.terms].filter(item => {
+      const key = plain(item), found = words(item);
+      const repeated = found.length ? found.every(word => seen.has(word)) : seen.has(key);
+      found.forEach(word => seen.add(word)); seen.add(key);
+      // « IA » répète « Intelligence Artificielle ».
+      const twin = Object.entries(SYNONYMS).find(([label, pattern]) => pattern.test(key))?.[0];
+      if (twin && seen.has("sujet " + twin)) return false;
+      if (twin) seen.add("sujet " + twin);
+      return !repeated;
+    }).slice(0, 3);
+    const team = el("p", {class: "contacts-team", text: headline.join(" · ")});
+    const searches = el("div", {class: "contacts-chips"}, ...queries(offer).map(query =>
+      link(searchUrl(offer.company, query.label), query.label + " ↗", "contacts-chip")));
 
     const add = (person) => {
       if (contacts().some(item => item.url === person.url)) { status.textContent = "Ce profil est déjà dans la liste."; renderList(person.url); return; }
@@ -197,16 +207,16 @@
       const importer = el("label", {class: "outreach-facts"}, people.length ? "Mettre à jour mes relations : " : "Importer mes relations (CSV) : ", file);
       if (!people.length) { network.replaceChildren(importer); return; }
       const found = shortlist(people, offer), kept = new Set(contacts().map(item => item.url));
-      const rows = found.people.map(person => {
-        const keep = el("button", {type: "button", class: "secondary-action", text: kept.has(person.url) ? "Dans ma liste" : "Ajouter", disabled: kept.has(person.url)});
+      const rows = found.people.filter(person => !kept.has(person.url)).map(person => {
+        const keep = el("button", {type: "button", class: "secondary-action", text: "Ajouter"});
         keep.addEventListener("click", () => add({url: person.url, name: person.name, title: person.title, source: "Relations LinkedIn du " + saved.date}));
         return el("div", {class: "contacts-person"},
           el("p", {}, el("strong", {text: person.name}), " · " + person.title),
-          el("p", {class: "outreach-facts", text: LEVELS[person.level] + " · " + person.score + "/100. " + person.why}),
+          el("p", {class: "outreach-facts", text: LEVELS[person.level] + " · " + person.score + "/100"}),
           el("div", {class: "apply-actions"}, link(person.url, "Voir le profil ↗", "secondary-action"), keep));
       });
-      const summary = found.inside + " relation(s) chez " + offer.company + " (export du " + saved.date + "), " + found.people.length + " liée(s) à cette offre.";
-      network.replaceChildren(el("p", {class: "outreach-facts", text: summary}), ...rows, importer);
+      const summary = found.people.length ? "" : found.inside ? "Aucune de tes relations chez " + offer.company + " ne correspond à cette équipe." : "Aucune relation chez " + offer.company + ".";
+      network.replaceChildren(...(summary ? [el("p", {class: "outreach-facts", text: summary})] : []), ...rows, fold("Mettre à jour mes relations", importer));
     }
 
     function update(url, change) {
@@ -218,7 +228,7 @@
       const all = contacts();
       if (keep) index = Math.max(0, all.findIndex(item => item.url === keep));
       index = Math.min(index, Math.max(0, all.length - 1));
-      if (!all.length) { list.replaceChildren(el("p", {class: "outreach-facts", text: "Aucun contact retenu pour cette offre."})); return; }
+      if (!all.length) { list.replaceChildren(); return; }
       const person = all[index];
       const previous = el("button", {type: "button", class: "secondary-action", text: "‹ Précédent", disabled: index === 0});
       const next = el("button", {type: "button", class: "secondary-action", text: "Suivant ›", disabled: index === all.length - 1});
@@ -238,19 +248,18 @@
         onSent: () => store(contacts().map(item => item.url === person.url ? {...item, status: "Contacté"} : item))}));
       const remove = el("button", {type: "button", class: "secondary-action", text: "Retirer"});
       remove.addEventListener("click", () => { store(contacts().filter(item => item.url !== person.url)); renderList(); renderNetwork(); });
-      list.replaceChildren(
-        el("div", {class: "contacts-nav"}, previous, el("span", {text: (index + 1) + " / " + all.length}), next),
+      const nav = all.length > 1 ? [el("div", {class: "contacts-nav"}, previous, el("span", {text: (index + 1) + " / " + all.length}), next)] : [];
+      list.replaceChildren(el("h3", {text: "Ma liste"}), ...nav,
         el("div", {class: "contacts-person"},
           el("p", {}, el("strong", {text: person.name || "Nom non renseigné"}), " · " + (person.title || "Poste non renseigné")),
-          ...fact("Proximité", person.score === null ? "à évaluer" : LEVELS[person.level] + " · " + person.score + "/100"),
-          ...fact("Équipe identifiée", person.team || "non indiquée dans son intitulé"),
-          ...fact("Lien avec l’offre", person.matched.join(", ")),
-          ...fact("Pourquoi ce profil ?", person.why),
-          ...fact("Source", (person.source || "Lien et intitulé ajoutés par toi") + " (poste actuel à vérifier sur le profil)"),
-          el("div", {class: "apply-actions"},
-            select([["", "Catégorie : à préciser"], ...CATEGORIES], person.category || "", "Catégorie", "category"),
+          el("p", {class: "outreach-facts", text: person.score === null ? "À évaluer : ajoute son poste." : LEVELS[person.level] + " · " + person.score + "/100"}),
+          el("div", {class: "apply-actions"}, link(person.url, "Voir le profil ↗", "secondary-action"), message,
             select(STATUSES.map(v => [v, v]), person.status, "Statut", "status")),
-          el("div", {class: "apply-actions"}, link(person.url, "Voir le profil LinkedIn ↗", "secondary-action"), copyLink, message, remove)));
+          fold("Pourquoi ce profil ?",
+            el("p", {class: "outreach-facts", text: person.why}),
+            ...fact("Équipe", person.team), ...fact("Lien avec l’offre", person.matched.join(", ")),
+            ...fact("Source", (person.source || "Ajouté par toi") + " (poste actuel à vérifier)"),
+            el("div", {class: "apply-actions"}, select([["", "Catégorie : à préciser"], ...CATEGORIES], person.category || "", "Catégorie", "category"), copyLink, remove))));
     }
 
     const paste = el("textarea", {class: "outreach-text", rows: "3", "aria-label": "Ajouter un contact",
@@ -267,10 +276,8 @@
     dialog.addEventListener("cancel", () => dialog.remove());
     dialog.append(el("h2", {id: "contacts-title", text: "Contacts"}),
       el("p", {class: "apply-offer"}, el("strong", {text: offer.company}), " · " + offer.role),
-      el("h3", {text: "L’équipe d’après l’annonce"}), team,
-      el("h3", {text: "Mon réseau"}), network,
-      el("h3", {text: "Chercher sur LinkedIn (1 clic)"}), searches,
-      el("h3", {text: "Ma liste"}), paste, addButton, list, status, el("div", {class: "apply-actions"}, close));
+      team, searches, network, list, fold("Ajouter un contact", paste, addButton),
+      status, el("div", {class: "apply-actions"}, close));
     document.body.append(dialog);
     renderNetwork(); renderList();
     dialog.showModal();
