@@ -194,7 +194,7 @@ function contactUrl(job) {
 // Lu par le tracker pour préparer un message sur une ligne venue d’une offre publiée.
 window.emjobsOfferInfo = url => {
   const job = url && offers.find(item => safeLink(item.url) === url);
-  return job ? {family: job.family, kind: job.kind, skills: job.skills, contactUrl: contactUrl(job),
+  return job ? {family: job.family, kind: job.kind, skills: job.skills, brief: job.brief, contactUrl: contactUrl(job),
     teamKeyword: teamKeyword(job)} : null;
 };
 
@@ -337,8 +337,10 @@ function fillCard(entry, today) {
     ? "Contacts chez " + j.company
     : "Chercher sur LinkedIn : " + contactRoles(j).slice(0, 3).join(", ");
   const offerInfo = {company: j.company, role: title,
-    family: j.family, kind: j.kind, city: (j.cities || []).join(" / "), url: href, skills: j.skills, contactUrl: contactUrl(j), teamKeyword: teamKeyword(j),
+    family: j.family, kind: j.kind, brief: j.brief, city: (j.cities || []).join(" / "), url: href, skills: j.skills, contactUrl: contactUrl(j), teamKeyword: teamKeyword(j),
     track: trackFor(j.family), domain: domainFor(j)};
+  const known = window.emjobsContacts?.count(offerInfo) || 0; // Relations importées liées à cette offre.
+  people.textContent = known ? `Contacts (${known}) ↗` : "Contacts\u00a0↗";
   card.querySelector(".card-message").addEventListener("click", () => window.emjobsOutreach?.open(offerInfo));
   // « Contacts » ouvre le panneau ; le lien reste utilisable sans script ou avec Ctrl + clic.
   people.addEventListener("click", event => {
