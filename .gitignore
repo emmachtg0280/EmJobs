@@ -6,3 +6,4 @@ _preview/
 .cache/
 .venv/
 .env
+relations_linkedin.csv
