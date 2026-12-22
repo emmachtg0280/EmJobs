@@ -1,8 +1,10 @@
 "use strict";
-// "Tracker" tab: a private application sheet. Rows live in this browser only (localStorage);
-// nothing is sent or published. CSV export / import moves the sheet to Excel or Google Sheets.
+// "Tracker" tab: a private application sheet. Rows live in this browser (localStorage); this file never
+// touches the network. The optional private sync lives in sync.js and only uses the hooks exported below.
+// CSV export / import moves the sheet to Excel or Google Sheets.
 (() => {
   const STORE_KEY = "emjobs.tracker.v1";
+  const DELETED_KEY = STORE_KEY + ".deleted";
   const MAX_ROWS = 2000;
   const OPTIONS = {
     lead: ["", "Warm", "Cold"],
@@ -66,6 +68,7 @@
   function blankRow(values = {}) {
     const row = {id: makeId()};
     for (const column of STORED) row[column.key] = validValue(column, values[column.key]);
+    row.u = Number(values.u) > 0 ? Math.floor(Number(values.u)) : Date.now(); // last edit (ms), used by the sync merge
     return row;
   }
 
@@ -246,7 +249,8 @@
   const byId = id => document.getElementById(id);
   const nf = new Intl.NumberFormat("fr-FR");
   let rows = [], sort = {key: "", dir: 1}, query = "", tab = "detail", unit = "", lastDeleted = null, saveTimer = 0;
-  let storageOk = true;
+  let storageOk = true, deleted = {};
+  const listeners = [];
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -267,6 +271,7 @@
       button.addEventListener("click", () => {
         if (!lastDeleted) return;
         rows.splice(Math.min(lastDeleted.index, rows.length), 0, lastDeleted.row);
+        const back = lastDeleted.row; delete deleted[back.id]; back.u = Date.now();
         lastDeleted = null; box.replaceChildren(); changed(true);
       });
       box.append(" ", button);
@@ -278,19 +283,32 @@
       const data = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
       if (Array.isArray(data)) rows = data.slice(0, MAX_ROWS).filter(item => item && typeof item === "object").map(blankRowKeepId);
     } catch { /* unreadable storage: start empty */ }
+    try { deleted = cleanDeleted(JSON.parse(localStorage.getItem(DELETED_KEY) || "{}")); } catch { deleted = {}; }
     try { localStorage.setItem(STORE_KEY + ".check", "1"); localStorage.removeItem(STORE_KEY + ".check"); } catch { storageOk = false; }
   }
   function blankRowKeepId(item) {
     const row = blankRow(item);
     if (typeof item.id === "string" && /^[\w-]{1,64}$/.test(item.id)) row.id = item.id;
+    row.u = Number(item.u) > 0 ? Math.floor(Number(item.u)) : 0; // rows from before sync have no edit time: any synced copy wins
     return row;
+  }
+  function cleanDeleted(data) {
+    const out = {};
+    if (data && typeof data === "object") {
+      for (const [id, time] of Object.entries(data).slice(0, 5000)) if (/^[\w-]{1,64}$/.test(id) && Number(time) > 0) out[id] = Math.floor(Number(time));
+    }
+    return out;
   }
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(rows)); } catch { storageOk = false; }
+      persist();
       byId("tracker-storage").hidden = storageOk;
+      for (const listener of listeners) listener();
     }, 250);
+  }
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(rows)); localStorage.setItem(DELETED_KEY, JSON.stringify(deleted)); } catch { storageOk = false; }
   }
 
   function cellValue(row, column, today) {
@@ -440,6 +458,7 @@
     const row = rows.find(item => item.id === tr.dataset.id), column = STORED.find(item => item.key === target.dataset.key);
     if (!row || !column) return;
     row[column.key] = validValue(column, target.value);
+    row.u = Date.now();
     if (column.type === "url") {
       const old = tr.querySelector(".tracker-open"), link = linkFor(row);
       if (old) old.remove();
@@ -495,7 +514,7 @@
       const button = event.target.closest("[data-action='delete']"); if (!button) return;
       const tr = button.closest("tr"), index = rows.findIndex(item => item.id === tr.dataset.id);
       if (index < 0) return;
-      lastDeleted = {row: rows[index], index}; rows.splice(index, 1);
+      lastDeleted = {row: rows[index], index}; deleted[rows[index].id] = Date.now(); rows.splice(index, 1);
       changed(true); say("Ligne supprimée.", true);
     });
     byId("tracker-head").addEventListener("click", event => {
@@ -513,5 +532,13 @@
       if (rows.length >= MAX_ROWS) return false;
       rows.unshift(blankRow(values)); changed(true); return true;
     },
+    // Hooks for sync.js (the only file that talks to the network).
+    snapshot: () => ({rows: rows.map(row => ({...row})), deleted: {...deleted}}),
+    replace(nextRows, nextDeleted) {
+      rows = nextRows.slice(0, MAX_ROWS).filter(item => item && typeof item === "object").map(blankRowKeepId);
+      deleted = cleanDeleted(nextDeleted);
+      persist(); renderTable(); if (tab === "summary") renderSummary();
+    },
+    onChange: listener => { listeners.push(listener); },
   };
 })();
