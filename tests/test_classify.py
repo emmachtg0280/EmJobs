@@ -137,3 +137,8 @@ def test_perfume_product_roles_are_rejected_but_tech_ones_stay():
     paris = ["Paris, France"]
     assert classify("Product Manager - Rabanne Fragrances - CDI", paris) is None
     assert classify("Stage - Data Scientist - Parfums Beauté", paris) is not None
+
+
+def test_extensive_experience_is_not_a_first_job():
+    from emjobs.classify import classify
+    assert classify("Growth Manager", ["Paris"], description="You have extensive experience in growth.") is None

@@ -90,6 +90,9 @@ _YEARS_FR = re.compile(
 _YEARS_PLUS = re.compile(r"(?i)(?<![\w.])([1-8])\s*(?:\+\s*|(?:-|–|to|à)\s*\d{1,2}\s*\+?\s*)(?:years?|yrs?|ans)(?: of)?\s+(?:as|in|of|de|en|d['’])")
 
 
+_SEASONED = re.compile(r"\b(extensive (?:professional |relevant )?experience|experience confirmee|solide experience|significant years of experience)\b")
+
+
 def required_years(description: str) -> int | None:
     """Plus petit nombre d'années demandé, formulations anglaises et françaises confondues."""
     values = _year_values(description)
@@ -135,6 +138,8 @@ def classify(title: str, locations: list[str], *, employment: str = "", descript
         kind = next((name for name, expressions in criteria.kinds
                      if name in {"Stage", "VIE"} and contains(employment, expressions)), "")
     years = required_years(description)
+    if kind not in {"Stage", "VIE", "Alternance"} and _SEASONED.search(normalize(description)):
+        return None  # « extensive experience » : pas un premier poste, même sans chiffre
     # Deux ans ou plus exigés : hors profil, sauf stage, VIE ou alternance.
     if years is not None and years > criteria.junior_max_years and kind not in {"Stage", "VIE", "Alternance"}:
         return None
