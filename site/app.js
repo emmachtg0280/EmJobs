@@ -229,6 +229,18 @@ function groupVariants(list) {
   }
   return result;
 }
+// Tri « pertinence » : deux offres tech pour une offre d'un autre secteur, l'ordre restant celui du score dans chaque file.
+const TECH_SECTORS = ["IA", "Logiciels & outils", "Fintech", "Grand public", "Réseaux sociaux", "Santé", "Données & médias"];
+function mixSectors(entries) {
+  const tech = entries.filter((e) => TECH_SECTORS.includes(e.job.sector)), others = entries.filter((e) => !TECH_SECTORS.includes(e.job.sector));
+  const result = [];
+  let t = 0, o = 0;
+  while (t < tech.length || o < others.length) {
+    result.push(...tech.slice(t, t += 2));
+    if (o < others.length) result.push(others[o++]);
+  }
+  return result;
+}
 function filteredOffers() {
   const terms = normalize($("search").value).split(/\s+/).filter(Boolean);
   const today = parisToday();
@@ -243,7 +255,8 @@ function filteredOffers() {
     && (!$("period").value || $("period").value === "daily" && j.published === today
       || $("period").value === "weekly" && j.published >= first && j.published <= today));
   if (sortMode === "recent") selected.sort((a,b) => b.published.localeCompare(a.published));
-  return groupVariants(selected);
+  const grouped = groupVariants(selected);
+  return sortMode === "recent" ? grouped : mixSectors(grouped);
 }
 function activeFilters() {
   const active = [];
