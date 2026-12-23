@@ -16,6 +16,7 @@ from .config import Criteria, Source, load_criteria, load_sources
 from .connectors import CONNECTORS, RawJob
 from .dates import start_month
 from .brief import brief_of
+from .pay import pay_of
 from .skills import skills_in
 
 log = logging.getLogger("emjobs")
@@ -43,6 +44,7 @@ class Offer:
     source: str = ""  # Configured source; differs from company for group boards (BPCE, Crédit Agricole).
     skills: tuple[str, ...] = ()  # Compétences citées dans l’annonce (liste fermée, voir skills.py).
     brief: dict = field(default_factory=dict)  # Équipe et périmètre cités dans l’annonce (brief.py).
+    pay: dict = field(default_factory=dict)  # Salaire écrit dans l’annonce (pay.py), jamais estimé.
 
 
 def title_candidate(title: str, criteria: Criteria) -> bool:
@@ -111,6 +113,7 @@ def offers_from(source: Source, jobs: list[RawJob], *, criteria: Criteria, today
             url=job.url, published=published, published_inferred=not job.published,
             skills=skills_in(job.title, job.description),
             brief=brief_of(job.title, job.description),
+            pay=pay_of(job.description),
             start=start_month(job.title, job.description, today=today),
             score=score(match, ai=source.ai, age_days=_age(published, today), criteria=criteria), ai=source.ai, source=source.name,
         ))
@@ -185,6 +188,6 @@ def _offer_from_record(row: dict, source: Source) -> Offer | None:
                      start="asap" if row.get("start") == "Dès que possible" else row.get("start_month", ""),
                      score=int(row.get("score", 0)), ai=source.ai, source=source.name,
                      skills=tuple(str(item) for item in (row.get("skills") or [])[:4]),
-                     brief=dict(row.get("brief") or {}))
+                     brief=dict(row.get("brief") or {}), pay=dict(row.get("pay") or {}))
     except (KeyError, TypeError, ValueError):
         return None

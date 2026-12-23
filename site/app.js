@@ -436,7 +436,9 @@ function fillTrackerCities(list, tries = 0) {
   if (!tracker || !tracker.fillCities) { if (tries < 20) setTimeout(() => fillTrackerCities(list, tries + 1), 300); return; }
   const byUrl = {};
   for (const job of list) if (job.url && (job.cities || []).length) byUrl[job.url] = job.cities.join(" / ");
-  tracker.fillCities(byUrl);
+  const pay = {};
+  for (const job of list) if (job.url && job.pay?.unit) pay[job.url] = job.pay;
+  tracker.fillCities(byUrl, pay);
 }
 async function load() {
   if (loading) return;
