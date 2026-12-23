@@ -68,8 +68,8 @@ expressions = ["0 2 years", "0 to 2 years", "1 2 years", "1 to 2 years", "up to 
                "recent graduate", "recently graduated", "new graduate", "first experience",
                "premiere experience", "0 a 2 ans", "1 a 2 ans", "jeune diplome", "jeune diplomee",
                "entry level", "early in your career", "early career"]
-# … ou si elle demande au plus ce nombre d'années d'expérience (et jamais davantage).
-annees_max = 2
+# … ou si elle demande au plus ce nombre d’années. Au-delà, l’offre est écartée (sauf stage, VIE, alternance).
+annees_max = 1
 
 # ── Métiers ──────────────────────────────────────────────────────────────────
 # L'ordre compte : le premier métier trouvé dans l'intitulé l'emporte.

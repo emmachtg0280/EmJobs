@@ -121,3 +121,19 @@ def test_one_senior_requirement_rules_out_a_junior_role():
     assert classify("Product Manager", PARIS, description=description) is None
     assert maximum_years(description) == 5
     assert classify("Product Manager", PARIS, description="1-2 years of experience").kind == "Junior"
+
+
+def test_two_years_or_more_is_rejected_except_internships():
+    from emjobs.classify import classify
+    paris = ["Paris, France"]
+    for text in ("3+ years as a Product Manager", "3+ years of experience in product", "2 years of relevant experience", "Vous avez 3 ans d'XP"):
+        assert classify("Product Manager", paris, description=text) is None
+    assert classify("Product Manager", paris, description="1-3 years of experience").kind == "Junior"
+    assert classify("Product Manager Intern", paris, description="3 years of experience").kind == "Stage"
+
+
+def test_perfume_product_roles_are_rejected_but_tech_ones_stay():
+    from emjobs.classify import classify
+    paris = ["Paris, France"]
+    assert classify("Product Manager - Rabanne Fragrances - CDI", paris) is None
+    assert classify("Stage - Data Scientist - Parfums Beauté", paris) is not None
