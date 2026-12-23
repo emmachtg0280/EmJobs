@@ -62,6 +62,11 @@ def maximum_years(description: str) -> int | None:
     return max(values) if values else None
 
 
+# Encadrement d’équipe : jamais gardé sans mention explicite d’un niveau débutant.
+_PEOPLE_MANAGER = re.compile(
+    r"\b(data science|design|analytics|data analytics|product design|engineering|group) (\w+ )?manager\b|\bmanager,|\b(leader|partner|founding)\b")
+
+
 @dataclass(frozen=True)
 class Match:
     kind: str
@@ -103,6 +108,8 @@ def classify(title: str, locations: list[str], *, employment: str = "", descript
     if not kind and (years is not None and years <= criteria.junior_max_years
                      or years is None and contains(description, criteria.junior_hints)):
         kind = "Junior"
+    if not kind and years is None and description.strip() and not _PEOPLE_MANAGER.search(title.casefold()):
+        kind = "À vérifier"  # l’annonce ne dit rien du niveau : montrée avec cette étiquette
     if not kind:
         return None
     if kind in {"Graduate", "Junior"} and years is not None and years > criteria.junior_max_years:

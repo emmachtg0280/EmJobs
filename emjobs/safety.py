@@ -7,7 +7,7 @@ import re
 from datetime import datetime
 from urllib.parse import parse_qsl, urlsplit
 
-from .config import KINDS
+from .config import KINDS, UNSTATED
 
 OFFER_FIELDS = {"title", "company", "sector", "kind", "family", "cities", "location", "location_source",
                 "url", "published", "date_label", "start", "start_month", "score", "logo", "ai", "source"}
@@ -57,7 +57,7 @@ def validate_snapshot(data: dict) -> None:
     for record in data["offers"]:
         if set(record) - {"skills", "brief", "pay"} != OFFER_FIELDS:  # absent des publications antérieures
             raise ValueError("Publication refusée : champs d'offre inattendus")
-        if record["kind"] not in KINDS:
+        if record["kind"] not in (*KINDS, UNSTATED):
             raise ValueError("Publication refusée : type de contrat inconnu")
         if not isinstance(record["cities"], list) or not all(isinstance(c, str) for c in record["cities"]):
             raise ValueError("Publication refusée : villes invalides")

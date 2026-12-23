@@ -33,6 +33,7 @@ _SLUG = {
     "teamtailor": r"[a-z0-9-]+(?:\.[a-z0-9-]+)*",
 }
 KINDS = ("Stage", "VIE", "Graduate", "Junior")
+UNSTATED = "À vérifier"  # niveau non précisé par l’annonce : ce n’est pas un contrat configurable
 
 
 class ConfigError(ValueError):
@@ -143,7 +144,7 @@ class Criteria:
     excluded_roles: tuple[str, ...]
     excluded_contracts: tuple[str, ...]
     kind_weights: dict[str, int] = field(default_factory=lambda: {
-        "Stage": 30, "Graduate": 28, "VIE": 28, "Junior": 24})
+        "Stage": 30, "Graduate": 28, "VIE": 28, "Junior": 24, "À vérifier": 8})
     # Ancienneté maximale d'une offre, en jours, d'après sa date de publication réelle (0 = pas de limite).
     max_age_days: int = 0
 
