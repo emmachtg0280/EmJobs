@@ -589,12 +589,14 @@
       persist(); renderTable(); if (tab === "summary") renderSummary();
     },
     onChange: listener => { listeners.push(listener); },
-    // Appelé par app.js avec {lien d’offre: ville} : ne remplit que les villes vides.
-    fillCities(byUrl) {
+    // Appelé par app.js avec {lien d’offre: ville} et {lien: salaire de l’annonce} : ne remplit que le vide.
+    fillCities(byUrl, payByUrl = {}) {
       let count = 0;
       for (const row of rows) {
         const city = row.url && !row.city ? validValue(COLUMNS.find(column => column.key === "city"), byUrl[row.url]) : "";
         if (city) { row.city = city; row.u = Date.now(); count++; }
+        const pay = row.url && !row.payLow && !row.payHigh && !row.unit ? payByUrl[row.url] : null;
+        if (pay) { row.payLow = String(pay.low); row.payHigh = String(pay.high); row.unit = pay.unit; row.u = Date.now(); count++; }
       }
       if (count) changed(true);
       return count;
