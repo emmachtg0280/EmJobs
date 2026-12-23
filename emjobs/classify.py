@@ -80,6 +80,36 @@ def cities(locations: list[str], criteria: Criteria | None = None) -> tuple[str,
                  if any(contains(location, place.expressions) for location in locations if location))
 
 
+# Expérience exigée en français : « 3 ans d'XP », « minimum 3 ans », « expérience de 2 ans ».
+_YEARS_FR = re.compile(
+    r"(?<![a-z0-9])(?:(?:au moins|minimum|min) (\d{1,2}) (?:ans|annees)|(\d{1,2}) (?:ans|annees) (?:d )?(?:xp|exp)"
+    r"|experience (?:[a-z]+ ){0,4}?(?:de )?(\d{1,2}) (?:ans|annees))(?![a-z0-9])")
+
+
+# « 3+ years as a Product Manager », « 3-5 years in product » : une exigence même sans le mot « experience ».
+_YEARS_PLUS = re.compile(r"(?i)(?<![\w.])([1-8])\s*(?:\+\s*|(?:-|–|to|à)\s*\d{1,2}\s*\+?\s*)(?:years?|yrs?|ans)(?: of)?\s+(?:as|in|of|de|en|d['’])")
+
+
+def required_years(description: str) -> int | None:
+    """Plus petit nombre d'années demandé, formulations anglaises et françaises confondues."""
+    values = _year_values(description)
+    values += [int(next(g for g in m.groups() if g)) for m in _YEARS_FR.finditer(normalize(description))]
+    values += [int(m.group(1)) for m in _YEARS_PLUS.finditer(description or "")]
+    values = [v for v in values if v <= 15]
+    return max(values) if values else None
+
+
+# Chef de produit parfum ou cosmétique : du développement produit, sauf si le titre dit le volet tech ou data.
+_BEAUTY = re.compile(r"\b(parfums?|fragrances?|cosmetics?|cosmetiques?|maquillage|makeup|skincare|product training|product lifecycle)\b")
+_PRODUCT = re.compile(r"\b(products?|produits?)\b")
+_TECH = re.compile(r"\b(data|digital|digitale|ai|ia|tech|it|crm|e commerce|ecommerce|platform|product owner)\b")
+
+
+def beauty_product(title: str) -> bool:
+    text = normalize(title)
+    return bool(_BEAUTY.search(text) and _PRODUCT.search(text) and not _TECH.search(text))
+
+
 def classify(title: str, locations: list[str], *, employment: str = "", description: str = "",
              criteria: Criteria | None = None) -> Match | None:
     criteria = criteria or load_criteria()
@@ -91,7 +121,7 @@ def classify(title: str, locations: list[str], *, employment: str = "", descript
     # contract field excludes a posting only when it does not also say internship.
     excluded_contract = contains(employment, criteria.excluded_contracts) and not contains(employment, internship_words)
     if (contains(title, criteria.seniority) or contains(title, criteria.excluded_roles)
-            or contains(title, criteria.excluded_contracts) or excluded_contract):
+            or contains(title, criteria.excluded_contracts) or excluded_contract or beauty_product(title)):
         return None
     family = next((f.name for f in criteria.families if contains(title, f.expressions)), "")
     if not family:
@@ -104,7 +134,10 @@ def classify(title: str, locations: list[str], *, employment: str = "", descript
         # Employer contract fields are trusted only for internships and VIE.
         kind = next((name for name, expressions in criteria.kinds
                      if name in {"Stage", "VIE"} and contains(employment, expressions)), "")
-    years = maximum_years(description)
+    years = required_years(description)
+    # Deux ans ou plus exigés : hors profil, sauf stage, VIE ou alternance.
+    if years is not None and years > criteria.junior_max_years and kind not in {"Stage", "VIE", "Alternance"}:
+        return None
     if not kind and (years is not None and years <= criteria.junior_max_years
                      or years is None and contains(description, criteria.junior_hints)):
         kind = "Junior"
