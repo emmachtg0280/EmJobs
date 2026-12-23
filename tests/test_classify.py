@@ -96,7 +96,9 @@ def test_plain_title_uses_the_experience_required():
     assert classify("Product Manager", PARIS, description="1-2 years of experience").kind == "Junior"
     assert classify("Product Manager", PARIS, description="5+ years of product experience") is None
     assert classify("Associate Product Manager", PARIS, description="3+ years of relevant experience") is None
-    assert classify("Product Manager", PARIS, description="Great team, Paris office") is None
+    assert classify("Product Manager", PARIS, description="Great team, Paris office").kind == "À vérifier"
+    assert classify("Product Manager", PARIS) is None
+    assert classify("Data Science Manager", PARIS, description="Great team") is None
 
 
 def test_employer_contract_field_marks_internships():

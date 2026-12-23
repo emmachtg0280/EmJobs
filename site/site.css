@@ -503,6 +503,7 @@ h1,h2,.brand,.source-request h2{font-family:var(--display)}
 .kind[data-kind="VIE"]{background:#e1ecfb;color:#24528a}
 .kind[data-kind="Graduate"]{background:#ffe4df;color:#a3372b}
 .kind[data-kind="Junior"]{background:#dff3ee;color:#22675a}
+.kind[data-kind="À vérifier"]{background:#fff1d6;color:#8a5a00}
 .ai-badge{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 7px;border-radius:999px;background:var(--brand-gradient);color:#fff;font-size:10.5px;font-weight:750;line-height:16px;letter-spacing:.02em}
 .ai-badge[hidden]{display:none}
 .fact-location .icon,.fact-start .icon{color:var(--magenta)}
@@ -593,6 +594,7 @@ body::before{opacity:.55}
   .card .kind[data-kind="VIE"]{color:#9fc0e6}
   .card .kind[data-kind="Graduate"]{color:#eeb0a5}
   .card .kind[data-kind="Junior"]{color:#9fd3c4}
+  .card .kind[data-kind="À vérifier"]{color:#e3c184}
   .card .logo,.source-link .logo{background:#ece9f1;border-radius:7px}
   .secondary-action{background:transparent}
 }
