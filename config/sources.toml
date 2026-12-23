@@ -1799,3 +1799,348 @@ ats = "getro"
 slug = "jobs.generalcatalyst.com/222"
 secteur = "Logiciels & outils"
 domaine = "jobs.generalcatalyst.com"
+
+[[source]]
+nom = "Airwallex"
+ats = "ashby"
+slug = "airwallex"
+secteur = "Fintech"
+domaine = "airwallex.com"
+
+[[source]]
+nom = "LinkedIn"
+ats = "smartrecruiters"
+slug = "LinkedIn3"
+secteur = "Réseaux sociaux"
+domaine = "linkedin.com"
+
+[[source]]
+nom = "Octopus Energy"
+ats = "lever"
+slug = "octoenergy"
+secteur = "Grand public"
+domaine = "octopus.energy"
+
+[[source]]
+nom = "Legora"
+ats = "ashby"
+slug = "legora"
+secteur = "IA"
+domaine = "legora.com"
+ia = true
+
+[[source]]
+nom = "Scaleway"
+ats = "lever"
+slug = "scaleway"
+secteur = "Logiciels & outils"
+domaine = "scaleway.com"
+
+[[source]]
+nom = "Preply"
+ats = "ashby"
+slug = "preply"
+secteur = "Grand public"
+domaine = "preply.com"
+
+[[source]]
+nom = "Isomorphic Labs"
+ats = "greenhouse"
+slug = "isomorphiclabs"
+secteur = "IA"
+domaine = "isomorphiclabs.com"
+ia = true
+
+[[source]]
+nom = "Beamery"
+ats = "smartrecruiters"
+slug = "beamery"
+secteur = "Logiciels & outils"
+domaine = "beamery.com"
+
+[[source]]
+nom = "Roku"
+ats = "greenhouse"
+slug = "roku"
+secteur = "Grand public"
+domaine = "roku.com"
+
+[[source]]
+nom = "Ashby"
+ats = "ashby"
+slug = "ashby"
+secteur = "Logiciels & outils"
+domaine = "ashbyhq.com"
+
+[[source]]
+nom = "Vanta"
+ats = "ashby"
+slug = "vanta"
+secteur = "Logiciels & outils"
+domaine = "vanta.com"
+
+[[source]]
+nom = "360Learning"
+ats = "lever"
+slug = "360learning"
+secteur = "Logiciels & outils"
+domaine = "360learning.com"
+
+[[source]]
+nom = "Trustpilot"
+ats = "greenhouse"
+slug = "trustpilot"
+secteur = "Logiciels & outils"
+domaine = "trustpilot.com"
+
+[[source]]
+nom = "Waymo"
+ats = "greenhouse"
+slug = "waymo"
+secteur = "IA"
+domaine = "waymo.com"
+ia = true
+
+[[source]]
+nom = "Supercell"
+ats = "ashby"
+slug = "supercell"
+secteur = "Grand public"
+domaine = "supercell.com"
+
+[[source]]
+nom = "ClickUp"
+ats = "ashby"
+slug = "clickup"
+secteur = "Logiciels & outils"
+domaine = "clickup.com"
+
+[[source]]
+nom = "The Trade Desk"
+ats = "greenhouse"
+slug = "thetradedesk"
+secteur = "Logiciels & outils"
+domaine = "thetradedesk.com"
+
+[[source]]
+nom = "Klaviyo"
+ats = "greenhouse"
+slug = "klaviyo"
+secteur = "Logiciels & outils"
+domaine = "klaviyo.com"
+
+[[source]]
+nom = "Qualtrics"
+ats = "greenhouse"
+slug = "qualtrics"
+secteur = "Logiciels & outils"
+domaine = "qualtrics.com"
+
+[[source]]
+nom = "Ivalua"
+ats = "greenhouse"
+slug = "ivalua"
+secteur = "Logiciels & outils"
+domaine = "ivalua.com"
+
+[[source]]
+nom = "Flipdish"
+ats = "greenhouse"
+slug = "flipdish"
+secteur = "Logiciels & outils"
+domaine = "flipdish.com"
+
+[[source]]
+nom = "Gousto"
+ats = "smartrecruiters"
+slug = "gousto"
+secteur = "Grand public"
+domaine = "gousto.co.uk"
+
+[[source]]
+nom = "Younited"
+ats = "lever"
+slug = "younited"
+secteur = "Fintech"
+domaine = "younited.com"
+
+[[source]]
+nom = "Match Group"
+ats = "lever"
+slug = "matchgroup"
+secteur = "Réseaux sociaux"
+domaine = "mtch.com"
+
+[[source]]
+nom = "Morpho"
+ats = "ashby"
+slug = "morpho"
+secteur = "Fintech"
+domaine = "morpho.org"
+
+[[source]]
+nom = "Taboola"
+ats = "greenhouse"
+slug = "taboola"
+secteur = "Logiciels & outils"
+domaine = "taboola.com"
+
+[[source]]
+nom = "Hopper"
+ats = "ashby"
+slug = "hopper"
+secteur = "Grand public"
+domaine = "hopper.com"
+
+[[source]]
+nom = "Freetrade"
+ats = "ashby"
+slug = "freetrade"
+secteur = "Fintech"
+domaine = "freetrade.io"
+
+[[source]]
+nom = "JobTeaser"
+ats = "smartrecruiters"
+slug = "jobteaser"
+secteur = "Logiciels & outils"
+domaine = "jobteaser.com"
+
+[[source]]
+nom = "AppsFlyer"
+ats = "greenhouse"
+slug = "appsflyer"
+secteur = "Logiciels & outils"
+domaine = "appsflyer.com"
+
+[[source]]
+nom = "Parloa"
+ats = "ashby"
+slug = "parloa"
+secteur = "IA"
+domaine = "parloa.com"
+ia = true
+
+[[source]]
+nom = "Docker"
+ats = "ashby"
+slug = "docker"
+secteur = "Logiciels & outils"
+domaine = "docker.com"
+
+[[source]]
+nom = "Replit"
+ats = "ashby"
+slug = "replit"
+secteur = "IA"
+domaine = "replit.com"
+ia = true
+
+[[source]]
+nom = "Baseten"
+ats = "ashby"
+slug = "baseten"
+secteur = "IA"
+domaine = "baseten.co"
+ia = true
+
+[[source]]
+nom = "Decagon"
+ats = "ashby"
+slug = "decagon"
+secteur = "IA"
+domaine = "decagon.ai"
+ia = true
+
+[[source]]
+nom = "Fireworks AI"
+ats = "ashby"
+slug = "fireworks"
+secteur = "IA"
+domaine = "fireworks.ai"
+ia = true
+
+[[source]]
+nom = "Modal"
+ats = "ashby"
+slug = "modal"
+secteur = "IA"
+domaine = "modal.com"
+ia = true
+
+[[source]]
+nom = "Teads"
+ats = "greenhouse"
+slug = "Teads1"
+secteur = "Logiciels & outils"
+domaine = "teads.com"
+
+[[source]]
+nom = "Trade Republic"
+ats = "greenhouse"
+slug = "traderepublicbank"
+secteur = "Fintech"
+domaine = "traderepublic.com"
+
+[[source]]
+nom = "Kraken"
+ats = "ashby"
+slug = "kraken.com"
+secteur = "Fintech"
+domaine = "kraken.com"
+
+[[source]]
+nom = "Zendesk"
+ats = "workday"
+slug = "zendesk.wd1.myworkdayjobs.com/zendesk/zendesk"
+secteur = "Logiciels & outils"
+domaine = "zendesk.com"
+
+[[source]]
+nom = "Expedia Group"
+ats = "workday"
+slug = "expedia.wd108.myworkdayjobs.com/expedia/search"
+secteur = "Grand public"
+domaine = "expedia.com"
+
+[[source]]
+nom = "Meta"
+ats = "lien"
+slug = "https://www.metacareers.com/jobs"
+secteur = "Réseaux sociaux"
+domaine = "meta.com"
+
+[[source]]
+nom = "TikTok"
+ats = "lien"
+slug = "https://lifeattiktok.com"
+secteur = "Réseaux sociaux"
+domaine = "tiktok.com"
+
+[[source]]
+nom = "Snap"
+ats = "lien"
+slug = "https://careers.snap.com"
+secteur = "Réseaux sociaux"
+domaine = "snap.com"
+
+[[source]]
+nom = "Shopify"
+ats = "lien"
+slug = "https://www.shopify.com/careers"
+secteur = "Logiciels & outils"
+domaine = "shopify.com"
+
+[[source]]
+nom = "HubSpot"
+ats = "lien"
+slug = "https://www.hubspot.com/careers"
+secteur = "Logiciels & outils"
+domaine = "hubspot.com"
+
+[[source]]
+nom = "Deel"
+ats = "lien"
+slug = "https://www.deel.com/careers"
+secteur = "Logiciels & outils"
+domaine = "deel.com"
